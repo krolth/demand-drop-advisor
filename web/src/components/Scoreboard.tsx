@@ -70,7 +70,7 @@ export default function Scoreboard(props: {
                 </td>
                 <td>
                   <span className="bar-cell mono">
-                    <span style={{ color: r.unserved > 0.5 ? '#ff9a9d' : undefined }}>{compact(r.unserved)}</span>
+                    <span className={r.unserved > 0.5 ? 't-bad' : undefined}>{compact(r.unserved)}</span>
                     <span className="mini-bar"><div style={{ width: `${(r.unserved / maxUns) * 100}%`, background: 'var(--critical)' }} /></span>
                   </span>
                 </td>

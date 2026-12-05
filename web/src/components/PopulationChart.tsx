@@ -1,10 +1,8 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { clock, compact, int } from '../format'
 import { PLATFORMS, PLATFORM_LABEL, type ApproachCode, type RunData, type ScenarioData } from '../types'
-import { AXIS, tooltipBase, useEChart } from './useEChart'
-
-const PCOL: Record<string, string> = { console_a: '#338ced', console_b: '#e76624', pc: '#00a888' }
-const APCOL: Record<ApproachCode, string> = { A: '#9887ef', B: '#d28e05', C: '#e24d8b', H: '#8a90ab' }
+import { rgb, usePalette } from '../theme'
+import { swatchHtml, tooltipBase, useEChart } from './useEChart'
 const AP_NAME: Record<ApproachCode, string> = { A: 'A rules', B: 'B forecast', C: 'C agent', H: 'H hold' }
 
 export default function PopulationChart(props: {
@@ -17,6 +15,9 @@ export default function PopulationChart(props: {
 }) {
   const { scenario, runs, focus, compare, t, pps } = props
   const { el, chart } = useEChart()
+  const P = usePalette()
+  const PCOL = P.platform
+  const APCOL = P.approach
   const run = runs[focus]!
   const lastDraw = useRef(0)
   const pending = useRef<number | null>(null)
@@ -44,7 +45,7 @@ export default function PopulationChart(props: {
       }
       const incidents = run.incidents.filter((inc) => inc.t0 <= t && inc.t_end >= x0).map((inc) => [{ xAxis: Math.max(inc.t0, x0), name: 'drop' }, { xAxis: Math.min(inc.t_end, t) }])
       const marks = [
-        ...scenario.calendar.filter((e) => e.t > x0 && e.t < x1).map((e) => ({ xAxis: e.t, name: e.text, lineStyle: { color: 'rgba(139,124,246,0.55)', type: 'dashed' as const } })),
+        ...scenario.calendar.filter((e) => e.t > x0 && e.t < x1).map((e) => ({ xAxis: e.t, name: e.text, lineStyle: { color: P.accent, opacity: 0.55, type: 'dashed' as const } })),
       ]
       const series: object[] = []
       if (!compare) {
@@ -52,18 +53,18 @@ export default function PopulationChart(props: {
           series.push({
             name: PLATFORM_LABEL[p], type: 'line', stack: 'pop', symbol: 'none', smooth: false, data: xs(run.series[`pop_${p}`]),
             lineStyle: { width: 1.2, color: PCOL[p] }, itemStyle: { color: PCOL[p] },
-            areaStyle: { color: PCOL[p], opacity: 0.42 - k * 0.04 }, emphasis: { disabled: true }, z: 2,
+            areaStyle: { color: PCOL[p], opacity: (P.mode === 'light' ? 0.3 : 0.42) - k * 0.04 }, emphasis: { disabled: true }, z: 2,
           }),
         )
         series.push({
           name: 'Capacity', type: 'line', step: 'end', symbol: 'none', data: xs(run.series.active, (v) => v * pps),
-          lineStyle: { width: 2, color: '#e9ebf8' }, itemStyle: { color: '#e9ebf8' }, z: 4,
+          lineStyle: { width: 2, color: P.ink }, itemStyle: { color: P.ink }, z: 4,
         })
       } else {
         series.push({
           name: `Players (${AP_NAME[focus]})`, type: 'line', symbol: 'none',
           data: xs(run.series.pop_console_a.map((_, k) => PLATFORMS.reduce((a, p) => a + run.series[`pop_${p}`][k], 0))),
-          lineStyle: { width: 1, color: '#6d7296' }, itemStyle: { color: '#6d7296' }, areaStyle: { color: 'rgba(163,168,199,0.12)' }, z: 2,
+          lineStyle: { width: 1, color: P.ink3 }, itemStyle: { color: P.ink3 }, areaStyle: { color: P.ink3, opacity: 0.14 }, z: 2,
         })
         codes.forEach((code) =>
           series.push({
@@ -74,12 +75,12 @@ export default function PopulationChart(props: {
       }
       series.push({
         name: 'Typical day (forecast)', type: 'line', symbol: 'none', data: static_.forecast.filter(([k]) => k >= x0 && k <= x1),
-        lineStyle: { width: 1.2, color: '#8a90ab', type: [4, 4] }, itemStyle: { color: '#8a90ab' }, z: 3, silent: true,
-        markArea: { silent: true, itemStyle: { color: 'rgba(229,72,77,0.10)' }, label: { color: '#ff9a9d', fontSize: 10, position: 'insideTop' }, data: incidents },
+        lineStyle: { width: 1.2, color: P.ink3, type: [4, 4] }, itemStyle: { color: P.ink3 }, z: 3, silent: true,
+        markArea: { silent: true, itemStyle: { color: `rgba(${rgb(P.bad)},${P.mode === 'light' ? 0.07 : 0.1})` }, label: { color: P.badText, fontSize: 10, position: 'insideTop' }, data: incidents },
         markLine: {
           silent: true, symbol: 'none', animation: false,
-          label: { color: AXIS.ink2, fontSize: 10, formatter: '{b}', position: 'insideEndTop' },
-          data: [...marks, { xAxis: t, name: clock(t), lineStyle: { color: '#a99cff', width: 1.5, type: 'solid' as const }, label: { color: '#c3bbff', position: 'end' as const } }],
+          label: { color: P.ink2, fontSize: 10, formatter: '{b}', position: 'insideEndTop' },
+          data: [...marks, { xAxis: t, name: clock(t), lineStyle: { color: P.accent, width: 1.5, type: 'solid' as const }, label: { color: P.accent, position: 'end' as const } }],
         },
       })
       c.setOption(
@@ -87,25 +88,25 @@ export default function PopulationChart(props: {
           animation: false,
           grid: { left: 52, right: 18, top: 14, bottom: 26 },
           tooltip: {
-            ...tooltipBase, trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: 'rgba(255,255,255,0.3)' } },
+            ...tooltipBase(P), trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: P.axis } },
             formatter: (ps: { seriesName: string; value: [number, number]; color: string }[]) => {
               if (!ps.length) return ''
               const x = ps[0].value[0]
               const rows = ps
                 .filter((p) => p.value[1] != null)
-                .map((p) => `<div style="display:flex;gap:10px;justify-content:space-between"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${p.color};margin-right:6px"></i>${p.seriesName}</span><b style="font-family:var(--mono)">${int(p.value[1])}</b></div>`)
-              return `<div style="font-family:var(--mono);color:#a3a8c7;margin-bottom:4px">${clock(x)}</div>${rows.join('')}`
+                .map((p) => `<div style="display:flex;gap:10px;justify-content:space-between"><span>${swatchHtml(p.color)}${p.seriesName}</span><b style="font-family:var(--mono)">${int(p.value[1])}</b></div>`)
+              return `<div style="font-family:var(--mono);color:${P.ink2};margin-bottom:4px">${clock(x)}</div>${rows.join('')}`
             },
           },
           xAxis: {
             type: 'value', min: x0, max: x1, interval: 60,
-            axisLabel: { color: AXIS.ink3, fontSize: 10, formatter: (v: number) => clock(v) },
-            axisLine: { lineStyle: { color: AXIS.base } }, splitLine: { show: false }, axisTick: { show: false },
+            axisLabel: { color: P.ink3, fontSize: 10, formatter: (v: number) => clock(v) },
+            axisLine: { lineStyle: { color: P.axis } }, splitLine: { show: false }, axisTick: { show: false },
           },
           yAxis: {
             type: 'value', min: 0,
-            axisLabel: { color: AXIS.ink3, fontSize: 10, formatter: (v: number) => compact(v) },
-            splitLine: { lineStyle: { color: AXIS.grid } },
+            axisLabel: { color: P.ink3, fontSize: 10, formatter: (v: number) => compact(v) },
+            splitLine: { lineStyle: { color: P.grid } },
           },
           series,
         },
@@ -122,7 +123,7 @@ export default function PopulationChart(props: {
         pending.current = null
       }
     }
-  }, [t, run, runs, compare, focus, scenario, static_, chart, pps, codes])
+  }, [t, run, runs, compare, focus, scenario, static_, chart, pps, codes, P, PCOL, APCOL])
 
   return (
     <>
@@ -135,18 +136,19 @@ export default function PopulationChart(props: {
               {PLATFORMS.map((p) => (
                 <span key={p}><i className="swatch" style={{ background: PCOL[p] }} />{PLATFORM_LABEL[p]}</span>
               ))}
-              <span><i className="line" style={{ borderColor: '#e9ebf8' }} />capacity</span>
+              <span><i className="line" style={{ borderColor: 'var(--ink)' }} />capacity</span>
             </>
           ) : (
             <>
-              <span><i className="swatch" style={{ background: 'rgba(163,168,199,0.35)' }} />players ({AP_NAME[focus]})</span>
+              <span title={`Players under ${AP_NAME[focus]}`}><i className="swatch" style={{ background: 'var(--ink-3)', opacity: 0.4 }} />players</span>
+              <span className="faint">capacity:</span>
               {codes.map((c) => (
-                <span key={c}><i className={`line ${c === 'H' ? 'dashed' : ''}`} style={{ borderColor: APCOL[c] }} />{AP_NAME[c]} capacity</span>
+                <span key={c} title={`Capacity under ${AP_NAME[c]}`}><i className={`line ${c === 'H' ? 'dashed' : ''}`} style={{ borderColor: APCOL[c] }} />{c}</span>
               ))}
             </>
           )}
-          <span><i className="line dashed" style={{ borderColor: '#8a90ab' }} />typical day</span>
-          <span><i className="swatch" style={{ background: 'rgba(229,72,77,0.35)' }} />drop detected</span>
+          <span><i className="line dashed" style={{ borderColor: 'var(--ink-3)' }} />typical day</span>
+          <span><i className="swatch" style={{ background: 'var(--critical)', opacity: 0.3 }} />{compare ? 'drop' : 'drop detected'}</span>
         </span>
       </div>
       <div className="panel-body">

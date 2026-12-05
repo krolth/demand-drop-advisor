@@ -1,18 +1,20 @@
 import { useEffect } from 'react'
 import { clock, compact, int } from '../format'
 import type { RunData } from '../types'
-import { AXIS, tooltipBase, useEChart } from './useEChart'
+import { usePalette } from '../theme'
+import { swatchHtml, tooltipBase, useEChart } from './useEChart'
 
 const WINDOW = 60
 
 const SERIES = [
-  { key: 'ok', name: 'Admitted', color: '#22b844' },
-  { key: 'failed_cap', name: 'Rejected, no capacity', color: '#e5484d' },
-  { key: 'failed_up', name: "Can't reach us (outage)", color: '#8a90ab' },
+  { key: 'ok', name: 'Admitted', color: 'good' },
+  { key: 'failed_cap', name: 'Rejected, no capacity', color: 'bad' },
+  { key: 'failed_up', name: "Can't reach us (outage)", color: 'ink3' },
 ] as const
 
 export default function SignonChart({ run, t }: { run: RunData; t: number }) {
   const { el, chart } = useEChart()
+  const P = usePalette()
 
   useEffect(() => {
     const c = chart.current
@@ -26,33 +28,33 @@ export default function SignonChart({ run, t }: { run: RunData; t: number }) {
         animation: false,
         grid: { left: 52, right: 18, top: 12, bottom: 24 },
         tooltip: {
-          ...tooltipBase, trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: 'rgba(255,255,255,0.04)' } },
+          ...tooltipBase(P), trigger: 'axis', axisPointer: { type: 'shadow', shadowStyle: { color: P.grid } },
           formatter: (ps: { seriesName: string; value: number; color: string; dataIndex: number }[]) => {
             if (!ps.length) return ''
             const k = xs[ps[0].dataIndex]
-            return `<div style="font-family:var(--mono);color:#a3a8c7;margin-bottom:4px">${clock(k)}</div>` +
-              ps.map((p) => `<div style="display:flex;gap:10px;justify-content:space-between"><span><i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${p.color};margin-right:6px"></i>${p.seriesName}</span><b style="font-family:var(--mono)">${int(p.value)}</b></div>`).join('')
+            return `<div style="font-family:var(--mono);color:${P.ink2};margin-bottom:4px">${clock(k)}</div>` +
+              ps.map((p) => `<div style="display:flex;gap:10px;justify-content:space-between"><span>${swatchHtml(p.color)}${p.seriesName}</span><b style="font-family:var(--mono)">${int(p.value)}</b></div>`).join('')
           },
         },
         xAxis: {
           type: 'category', data: xs.map(clock), boundaryGap: true,
-          axisLabel: { color: AXIS.ink3, fontSize: 10, interval: 9 }, axisLine: { lineStyle: { color: AXIS.base } }, axisTick: { show: false },
+          axisLabel: { color: P.ink3, fontSize: 10, interval: 9 }, axisLine: { lineStyle: { color: P.axis } }, axisTick: { show: false },
         },
-        yAxis: { type: 'value', min: 0, axisLabel: { color: AXIS.ink3, fontSize: 10, formatter: (v: number) => compact(v) }, splitLine: { lineStyle: { color: AXIS.grid } } },
+        yAxis: { type: 'value', min: 0, axisLabel: { color: P.ink3, fontSize: 10, formatter: (v: number) => compact(v) }, splitLine: { lineStyle: { color: P.grid } } },
         series: [
           ...SERIES.map((d) => ({
             name: d.name, type: 'bar', stack: 'att', barCategoryGap: '18%', data: xs.map((k) => s[d.key][k]),
-            itemStyle: { color: d.color, borderRadius: d.key === 'failed_up' ? [2, 2, 0, 0] : 0 },
+            itemStyle: { color: P[d.color], borderRadius: d.key === 'failed_up' ? [2, 2, 0, 0] : 0 },
           })),
           {
             name: 'Retrying (queued)', type: 'line', symbol: 'none', data: xs.map((k) => s.queued[k]),
-            lineStyle: { color: '#fbb315', width: 2 }, itemStyle: { color: '#fbb315' }, z: 5,
+            lineStyle: { color: P.warn, width: 2 }, itemStyle: { color: P.warn }, z: 5,
           },
         ],
       },
       { notMerge: true },
     )
-  }, [t, run, chart])
+  }, [t, run, chart, P])
 
   return (
     <>
@@ -62,9 +64,9 @@ export default function SignonChart({ run, t }: { run: RunData; t: number }) {
         <span className="spacer" />
         <span className="legend">
           {SERIES.map((d) => (
-            <span key={d.key}><i className="swatch" style={{ background: d.color }} />{d.name}</span>
+            <span key={d.key}><i className="swatch" style={{ background: P[d.color] }} />{d.name}</span>
           ))}
-          <span><i className="line" style={{ borderColor: '#fbb315' }} />retrying</span>
+          <span><i className="line" style={{ borderColor: P.warn }} />retrying</span>
         </span>
       </div>
       <div className="panel-body">

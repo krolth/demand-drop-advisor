@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefO
 import { at, decisionAt, incidentAt } from '../data'
 import { ACTION_LABEL, CAUSE_LABEL, compact, int, pct } from '../format'
 import { PLATFORMS, PLATFORM_LABEL, type ApproachCode, type Platform, type RunData } from '../types'
+import { rgb, usePalette, type Palette } from '../theme'
 import FleetTiles from './FleetTiles'
 import StatusBadge, { type StatusKind } from './StatusBadge'
 
@@ -14,7 +15,7 @@ interface EdgeDef { id: string; a: Pt; b: Pt; vertical?: boolean; label: string;
 
 const PCARD = { x: 36, w: 200, h: 118 }
 const PY: Record<Platform, number> = { console_a: 58, console_b: 221, pc: 384 }
-const SCARD = { x: 362, w: 220, h: 118 }
+const SCARD = { x: 352, w: 240, h: 118 }
 const SY = { gw: 58, auth: 221, alloc: 384 }
 const FLEET = { x: 722, y: 58, w: 350, h: 300 }
 const ADV = { x: 722, y: 384, w: 350, h: 136 }
@@ -57,6 +58,9 @@ export default function Topology(props: {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [scale, setScale] = useState(1)
+  const P = usePalette()
+  const palRef = useRef<Palette>(P)
+  palRef.current = P
 
   useLayoutEffect(() => {
     const el = wrapRef.current
@@ -146,7 +150,8 @@ export default function Topology(props: {
         const u = Math.min(p.u, uEnd)
         const [x, y] = bezier(e.a, e.b, e.vertical, u)
         const jitter = (p.seed - 0.5) * 3
-        const color = p.ok ? '34,184,68' : '229,72,77'
+        const pal = palRef.current
+        const color = rgb(p.ok ? pal.good : pal.bad)
         if (isLast && !p.ok && p.u >= uEnd) {
           const k = (p.u - uEnd) / (1 - uEnd)
           ctx.strokeStyle = `rgba(${color},${1 - k})`
@@ -158,7 +163,7 @@ export default function Topology(props: {
         }
         ctx.fillStyle = `rgba(${color},0.95)`
         ctx.shadowColor = `rgba(${color},0.8)`
-        ctx.shadowBlur = 6
+        ctx.shadowBlur = pal.particleGlow
         ctx.beginPath()
         ctx.arc(x, y + (e.vertical ? 0 : jitter), 2.3, 0, Math.PI * 2)
         ctx.fill()
@@ -169,7 +174,7 @@ export default function Topology(props: {
     raf = requestAnimationFrame(frame)
     return () => cancelAnimationFrame(raf)
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scale, run])
+  }, [scale, run])  // palette is read through palRef
 
   // ---- values at the current minute -------------------------------------------------------------
   const i = Math.min(t, s.attempts.length - 1)
@@ -199,16 +204,16 @@ export default function Topology(props: {
             const f = e.flow(i)
             if (e.advisor) {
               return (
-                <path key={e.id} d={pathD(e)} fill="none" stroke={pulse ? '#a99cff' : 'rgba(139,124,246,0.4)'} strokeWidth={pulse ? 3 : 1.5}
+                <path key={e.id} d={pathD(e)} fill="none" stroke={pulse ? P.accent : `rgba(${P.idleRGB},0.4)`} strokeWidth={pulse ? 3 : 1.5}
                   strokeDasharray="4 6" className={pulse ? 'marching' : ''} />
               )
             }
             const bad = f.okShare < 0.98 && f.rate > 1
             return (
               <g key={e.id}>
-                <path d={pathD(e)} fill="none" stroke={f.dead ? 'rgba(140,146,180,0.35)' : bad ? 'rgba(229,72,77,0.28)' : 'rgba(139,124,246,0.22)'}
+                <path d={pathD(e)} fill="none" stroke={f.dead ? `rgba(${rgb(P.ink3)},0.3)` : bad ? `rgba(${rgb(P.bad)},${P.mode === 'light' ? 0.16 : 0.28})` : `rgba(${P.idleRGB},${P.mode === 'light' ? 0.12 : 0.22})`}
                   strokeWidth={f.dead ? 1.2 : strokeW(f.rate) + 3} strokeLinecap="round" />
-                <path d={pathD(e)} fill="none" stroke={f.dead ? 'rgba(140,146,180,0.5)' : bad ? 'rgba(255,140,140,0.75)' : 'rgba(170,160,255,0.75)'}
+                <path d={pathD(e)} fill="none" stroke={f.dead ? `rgba(${rgb(P.ink3)},0.6)` : bad ? `rgba(${rgb(P.bad)},0.7)` : `rgba(${P.idleRGB},0.6)`}
                   strokeWidth={f.dead ? 1.2 : 1.3} strokeDasharray={f.dead ? '3 5' : '6 4'} className={f.dead ? '' : 'marching'} />
               </g>
             )
@@ -239,7 +244,7 @@ export default function Topology(props: {
               <div className="metric-line"><span>{compact(s[`att_${p}`][i])}</span><span className="k">sign-ons/min</span></div>
               <div className="metric-line" style={{ fontSize: 11 }}>
                 <span className="k">status page:</span>
-                <span style={{ color: up === 'outage' ? '#ff9a9d' : 'var(--ink-2)' }}>{up}</span>
+                <span style={{ color: up === 'outage' ? 'var(--t-bad)' : 'var(--ink-2)' }}>{up}</span>
               </div>
             </Node>
           )
@@ -249,22 +254,22 @@ export default function Topology(props: {
         <Node x={SCARD.x} y={SY.gw} w={SCARD.w} h={SCARD.h} cls={gw !== 'ok' ? 'bad' : ''} icon="GW" iconBg="var(--lane-services)" name="Sign-on gateway"
           status={<StatusBadge kind={gw !== 'ok' ? 'error' : 'ok'} label={gw !== 'ok' ? 'ERROR' : 'OK'} />}>
           <div className="metric-line"><span>{compact(s.attempts[i])}</span><span className="k">req/min</span><span style={{ marginLeft: 'auto' }}>{compact(s.ok[i])}</span><span className="k">ok</span></div>
-          {gw !== 'ok' ? <div className="metric-line" style={{ color: '#ff9a9d', fontSize: 11 }}>{gw.replace('error: ', '')}</div>
+          {gw !== 'ok' ? <div className="metric-line t-bad" style={{ fontSize: 11 }}>{gw.replace('error: ', '')}</div>
             : <div className="metric-line"><span>{s.attempts[i] > 0 ? pct(s.failed_cap[i] / s.attempts[i], 1) : '0.0%'}</span><span className="k">rejected</span></div>}
           <Util v={s.attempts[i] > 0 ? s.ok[i] / s.attempts[i] : 0} color="var(--lane-services)" />
         </Node>
         <Node x={SCARD.x} y={SY.auth} w={SCARD.w} h={SCARD.h} cls={auth !== 'ok' ? 'bad' : ''} icon="AU" iconBg="var(--lane-services)" name="Auth / session"
           status={<StatusBadge kind={auth !== 'ok' ? 'error' : 'ok'} label={auth !== 'ok' ? 'ERROR' : 'OK'} />}>
           <div className="metric-line"><span>{int(totalPop)}</span><span className="k">sessions</span></div>
-          {auth !== 'ok' ? <div className="metric-line" style={{ color: '#ff9a9d', fontSize: 11 }}>{auth.replace('error: ', '')}</div>
+          {auth !== 'ok' ? <div className="metric-line t-bad" style={{ fontSize: 11 }}>{auth.replace('error: ', '')}</div>
             : <div className="metric-line"><span className="k">certificates valid</span></div>}
         </Node>
         <Node x={SCARD.x} y={SY.alloc} w={SCARD.w} h={SCARD.h} cls={allocStatus !== 'ok' ? 'warn' : ''} icon="AL" iconBg="var(--lane-services)" name="Allocator"
           status={<StatusBadge kind={allocStatus} label={allocStatus === 'ok' ? 'OK' : 'NO CAPACITY'} />}>
           <div className="metric-line"><span>{compact(s.ok[i])}</span><span className="k">placed/min</span></div>
           <div className="metric-line">
-            <span style={{ color: s.failed_cap[i] > 0.5 ? '#ff9a9d' : undefined }}>{compact(s.failed_cap[i])}</span><span className="k">rejected/min</span>
-            <span style={{ marginLeft: 'auto', color: s.queued[i] > 0.5 ? '#ffd277' : undefined }}>{compact(s.queued[i])}</span><span className="k">retrying</span>
+            <span className={s.failed_cap[i] > 0.5 ? 't-bad' : undefined}>{compact(s.failed_cap[i])}</span><span className="k">rejected/min</span>
+            <span className={s.queued[i] > 0.5 ? 't-warn' : undefined} style={{ marginLeft: 'auto' }}>{compact(s.queued[i])}</span><span className="k">retrying</span>
           </div>
         </Node>
 
@@ -273,7 +278,7 @@ export default function Topology(props: {
           status={<span className="mono" style={{ fontSize: 11, color: 'var(--ink-2)' }}>{int(paidNow)} paid/min</span>}>
           <div className="metric-line">
             <span>{int(s.active[i])}</span><span className="k">active</span>
-            <span style={{ color: '#ffd277', marginLeft: 8 }}>{int(s.starting[i])}</span><span className="k">starting</span>
+            <span className="t-warn" style={{ marginLeft: 8 }}>{int(s.starting[i])}</span><span className="k">starting</span>
             <span style={{ marginLeft: 8, color: 'var(--ink-2)' }}>{int(s.draining[i])}</span><span className="k">draining</span>
           </div>
           <FleetTiles run={run} t={i} tRef={props.tRef} pps={pps} />

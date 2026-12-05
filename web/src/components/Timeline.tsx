@@ -1,13 +1,15 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { clock } from '../format'
+import { rgb, usePalette } from '../theme'
 import { PLATFORMS, type RunData, type ScenarioData } from '../types'
-
-const ACTION_COL: Record<string, string> = { hold: '#a99cff', scale_down_partial: '#fbb315', scale_down_full: '#f18a59' }
 
 /** Whole-day scrubber: population sparkline, detected drops, calendar events, decisions, and the playhead. */
 export default function Timeline({ scenario, run, t, onSeek }: { scenario: ScenarioData; run: RunData; t: number; onSeek: (t: number) => void }) {
   const ref = useRef<HTMLCanvasElement>(null)
   const dragging = useRef(false)
+  const P = usePalette()
+  const ACTION_COL: Record<string, string> = { hold: P.accent, scale_down_partial: P.warn, scale_down_full: P.serious }
+  const AC = rgb(P.accent)
   const total = useMemo(() => run.series.active.map((_, k) => PLATFORMS.reduce((a, p) => a + run.series[`pop_${p}`][k], 0)), [run])
   const D = scenario.duration
 
@@ -33,14 +35,14 @@ export default function Timeline({ scenario, run, t, onSeek }: { scenario: Scena
     ctx.textAlign = 'center'
     for (let h = 0; h <= 24; h += 2) {
       const xx = x(h * 60)
-      ctx.fillStyle = 'rgba(255,255,255,0.05)'
+      ctx.fillStyle = P.grid
       ctx.fillRect(xx, top, 1, H - top - bot)
-      ctx.fillStyle = '#6d7296'
+      ctx.fillStyle = P.ink3
       if (h < 24) ctx.fillText(clock(h * 60), xx, H - 3)
     }
     // incidents
     for (const inc of run.incidents) {
-      ctx.fillStyle = 'rgba(229,72,77,0.16)'
+      ctx.fillStyle = `rgba(${rgb(P.bad)},${P.mode === 'light' ? 0.12 : 0.16})`
       ctx.fillRect(x(inc.t0), top, Math.max(2, x(inc.t_end) - x(inc.t0)), H - top - bot)
     }
     // population sparkline
@@ -53,19 +55,19 @@ export default function Timeline({ scenario, run, t, onSeek }: { scenario: Scena
     ctx.lineTo(x(total.length - 1), yb)
     ctx.closePath()
     const g = ctx.createLinearGradient(0, top, 0, yb)
-    g.addColorStop(0, 'rgba(139,124,246,0.35)')
-    g.addColorStop(1, 'rgba(139,124,246,0.03)')
+    g.addColorStop(0, `rgba(${AC},0.3)`)
+    g.addColorStop(1, `rgba(${AC},0.03)`)
     ctx.fillStyle = g
     ctx.fill()
     ctx.beginPath()
     total.forEach((v, k) => (k ? ctx.lineTo(x(k), ys(v)) : ctx.moveTo(x(k), ys(v))))
-    ctx.strokeStyle = 'rgba(169,156,255,0.8)'
+    ctx.strokeStyle = `rgba(${AC},0.85)`
     ctx.lineWidth = 1.2
     ctx.stroke()
     // calendar markers
     for (const e of scenario.calendar) {
       if (e.t <= 0) continue
-      ctx.fillStyle = '#8b7cf6'
+      ctx.fillStyle = P.accent
       ctx.beginPath()
       ctx.moveTo(x(e.t), top)
       ctx.lineTo(x(e.t) + 4, top - 5 + 5)
@@ -76,7 +78,7 @@ export default function Timeline({ scenario, run, t, onSeek }: { scenario: Scena
     // decisions
     for (const d of run.decisions) {
       const xx = x(d.t)
-      ctx.fillStyle = ACTION_COL[d.decision.action] ?? '#fff'
+      ctx.fillStyle = ACTION_COL[d.decision.action] ?? P.ink
       ctx.beginPath()
       ctx.moveTo(xx, yb - 9)
       ctx.lineTo(xx + 3.5, yb - 5.5)
@@ -85,14 +87,15 @@ export default function Timeline({ scenario, run, t, onSeek }: { scenario: Scena
       ctx.fill()
     }
     // played region + playhead
-    ctx.fillStyle = 'rgba(10,12,24,0.45)'
+    ctx.fillStyle = P.shadeFuture
     ctx.fillRect(x(t), top, W - padR - x(t), H - top - bot)
-    ctx.fillStyle = '#c3bbff'
+    ctx.fillStyle = P.accent
     ctx.fillRect(x(t) - 1, 1, 2, H - bot)
     ctx.beginPath()
     ctx.arc(x(t), 4, 4, 0, Math.PI * 2)
     ctx.fill()
-  }, [t, run, total, scenario, D])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [t, run, total, scenario, D, P])
 
   const seekFrom = (ev: React.PointerEvent) => {
     const r = (ev.currentTarget as HTMLElement).getBoundingClientRect()

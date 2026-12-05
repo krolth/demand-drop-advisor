@@ -3,6 +3,7 @@ import { loadIndex, loadScenario } from './data'
 import { clock } from './format'
 import type { ApproachCode, IndexData, RunData, ScenarioData } from './types'
 import { SPEEDS, usePlayback } from './usePlayback'
+import { PALETTES, ThemeContext, type Mode } from './theme'
 import Topology from './components/Topology'
 import PopulationChart from './components/PopulationChart'
 import SignonChart from './components/SignonChart'
@@ -28,6 +29,7 @@ export default function App() {
   const params = useMemo(() => new URLSearchParams(location.search), [])
   const [focus, setFocus] = useState<ApproachCode>(() => (params.get('a') as ApproachCode) ?? 'C')
   const [compare, setCompare] = useState(() => params.get('cmp') === '1')
+  const [mode, setMode] = useState<Mode>(() => (params.get('theme') === 'dark' ? 'dark' : (localStorage.getItem('dda-theme') as Mode) || 'light'))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [error, setError] = useState<string | null>(null)
   const firstLoad = useRef(true)
@@ -36,6 +38,11 @@ export default function App() {
   useEffect(() => {
     loadIndex().then(setIndex).catch((e) => setError(String(e)))
   }, [])
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = mode
+    localStorage.setItem('dda-theme', mode)
+  }, [mode])
 
   useEffect(() => {
     if (!index) return
@@ -89,12 +96,13 @@ export default function App() {
   const firstIncident = run.incidents[0]
 
   return (
+    <ThemeContext.Provider value={PALETTES[mode]}>
     <div className="app">
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">
             <svg width="20" height="20" viewBox="0 0 32 32">
-              <path d="M3 11h5l3 9 5-15 3 11h4l2-5h4" fill="none" stroke="#a99cff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+              <path d="M3 11h5l3 9 5-15 3 11h4l2-5h4" fill="none" style={{ stroke: 'var(--accent)' }} strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
             </svg>
           </div>
           <div>
@@ -145,9 +153,9 @@ export default function App() {
         <div className="ctrl-group">
           <button className="icon-btn" onClick={() => pb.setPlaying((p) => !p)} aria-label={pb.playing ? 'Pause' : 'Play'} title="Play / pause (space)">
             {pb.playing ? (
-              <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="#e9ebf8" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="#e9ebf8" /></svg>
+              <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="#fff" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="#fff" /></svg>
             ) : (
-              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z" fill="#e9ebf8" /></svg>
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z" fill="#fff" /></svg>
             )}
           </button>
           <div className="seg">
@@ -165,6 +173,13 @@ export default function App() {
         </div>
 
         <div className="clock-box">
+          <button className="theme-btn" onClick={() => setMode((m) => (m === 'light' ? 'dark' : 'light'))} title={`Switch to ${mode === 'light' ? 'dark' : 'light'} theme`} aria-label="Toggle theme">
+            {mode === 'light' ? (
+              <svg width="15" height="15" viewBox="0 0 16 16"><path d="M13.5 9.6A5.8 5.8 0 0 1 6.4 2.5a5.8 5.8 0 1 0 7.1 7.1z" fill="currentColor" /></svg>
+            ) : (
+              <svg width="15" height="15" viewBox="0 0 16 16"><circle cx="8" cy="8" r="3.2" fill="currentColor" /><g stroke="currentColor" strokeWidth="1.4" strokeLinecap="round">{[0, 45, 90, 135, 180, 225, 270, 315].map((a) => <line key={a} x1="8" y1="1.6" x2="8" y2="3" transform={`rotate(${a} 8 8)`} />)}</g></svg>
+            )}
+          </button>
           <span className="faint mono">sim time</span>
           <span className="clock-big">{clock(pb.t)}</span>
         </div>
@@ -230,5 +245,6 @@ export default function App() {
         </section>
       </div>
     </div>
+    </ThemeContext.Provider>
   )
 }

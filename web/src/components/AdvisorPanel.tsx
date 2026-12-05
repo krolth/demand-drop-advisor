@@ -71,7 +71,7 @@ export default function AdvisorPanel(props: { scenario: ScenarioData; run: RunDa
                       <span className="arrow">→</span>
                     </span>
                   ))}
-                  <span className="tool" style={{ background: 'rgba(139,124,246,0.12)', borderColor: 'rgba(139,124,246,0.45)', color: '#c3bbff' }}>decision</span>
+                  <span className="tool final">decision</span>
                 </div>
               </div>
             )}
@@ -87,7 +87,7 @@ export default function AdvisorPanel(props: { scenario: ScenarioData; run: RunDa
               {run.decisions.map((x) => (
                 <button key={x.t} className={`${d && x.t === d.t ? 'cur' : ''} ${x.t > t ? 'future' : ''}`} onClick={() => onSeek(x.t)} title="Jump to this decision">
                   {x.clock}
-                  <span style={{ color: x.decision.action === 'hold' ? '#c3bbff' : x.decision.action === 'scale_down_full' ? '#ffb48f' : '#ffd277' }}>
+                  <span className={x.decision.action === 'hold' ? 'act-hold' : x.decision.action === 'scale_down_full' ? 'act-full' : 'act-partial'}>
                     {x.decision.action === 'hold' ? 'hold' : x.decision.action === 'scale_down_full' ? 'full' : `${pct(x.decision.target_fleet_fraction)}`}
                   </span>
                 </button>

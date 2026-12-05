@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, type MutableRefObject } from 'react'
+import { rgb, usePalette, type Palette } from '../theme'
 import { PLATFORMS, type RunData } from '../types'
 
 const CW = 326
@@ -15,6 +16,9 @@ const MAX_TILES = COLS * ROWS
  */
 export default function FleetTiles({ run, t, tRef, pps }: { run: RunData; t: number; tRef: MutableRefObject<number>; pps: number }) {
   const ref = useRef<HTMLCanvasElement>(null)
+  const P = usePalette()
+  const palRef = useRef<Palette>(P)
+  palRef.current = P
   const s = run.series
   const perTile = useMemo(() => {
     let peak = 0
@@ -42,6 +46,8 @@ export default function FleetTiles({ run, t, tRef, pps }: { run: RunData; t: num
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
       ctx.clearRect(0, 0, CW, CH)
       const st = stateRef.current
+      const pal = palRef.current
+      const F = pal.fleetRGB
       const pulse = reduce ? 1 : 0.55 + 0.45 * Math.sin(now / 220)
       let k = 0
       const cell = (fn: (x: number, y: number) => void) => {
@@ -54,19 +60,19 @@ export default function FleetTiles({ run, t, tRef, pps }: { run: RunData; t: num
       const sz = CELL - GAP
       for (let n = 0; n < st.busy; n++)
         cell((x, y) => {
-          ctx.fillStyle = '#e8a23b'
+          ctx.fillStyle = pal.fleet
           ctx.beginPath(); ctx.roundRect(x, y, sz, sz, 2); ctx.fill()
         })
       for (let n = 0; n < st.idle; n++)
         cell((x, y) => {
-          ctx.fillStyle = 'rgba(232,162,59,0.16)'
-          ctx.strokeStyle = 'rgba(232,162,59,0.45)'
+          ctx.fillStyle = `rgba(${F},0.14)`
+          ctx.strokeStyle = `rgba(${F},0.5)`
           ctx.lineWidth = 1
           ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, sz - 1, sz - 1, 2); ctx.fill(); ctx.stroke()
         })
       for (let n = 0; n < st.starting; n++)
         cell((x, y) => {
-          ctx.strokeStyle = `rgba(251,179,21,${pulse})`
+          ctx.strokeStyle = `rgba(${rgb(pal.warn)},${pulse})`
           ctx.lineWidth = 1.4
           ctx.setLineDash([2, 1.5])
           ctx.beginPath(); ctx.roundRect(x + 0.7, y + 0.7, sz - 1.4, sz - 1.4, 2); ctx.stroke()
@@ -74,14 +80,14 @@ export default function FleetTiles({ run, t, tRef, pps }: { run: RunData; t: num
         })
       for (let n = 0; n < st.draining; n++)
         cell((x, y) => {
-          ctx.strokeStyle = 'rgba(163,168,199,0.55)'
+          ctx.strokeStyle = pal.ink3
           ctx.lineWidth = 1
           ctx.beginPath(); ctx.moveTo(x, y + sz); ctx.lineTo(x + sz, y); ctx.moveTo(x, y + sz / 2); ctx.lineTo(x + sz / 2, y); ctx.moveTo(x + sz / 2, y + sz); ctx.lineTo(x + sz, y + sz / 2); ctx.stroke()
         })
       // empty slots as ghost outlines
       while (k < MAX_TILES)
         cell((x, y) => {
-          ctx.strokeStyle = 'rgba(255,255,255,0.045)'
+          ctx.strokeStyle = pal.ghost
           ctx.lineWidth = 1
           ctx.beginPath(); ctx.roundRect(x + 0.5, y + 0.5, sz - 1, sz - 1, 2); ctx.stroke()
         })
@@ -95,10 +101,10 @@ export default function FleetTiles({ run, t, tRef, pps }: { run: RunData; t: num
     <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
       <canvas ref={ref} style={{ width: CW, height: CH }} aria-label="Fleet tiles" />
       <div className="legend" style={{ fontSize: 10, gap: 10 }}>
-        <span><i className="swatch" style={{ background: '#e8a23b' }} />busy</span>
-        <span><i className="swatch" style={{ background: 'rgba(232,162,59,0.16)', boxShadow: 'inset 0 0 0 1px rgba(232,162,59,0.45)' }} />idle</span>
-        <span><i className="swatch" style={{ boxShadow: 'inset 0 0 0 1.4px #fbb315' }} />starting</span>
-        <span><i className="swatch" style={{ background: 'repeating-linear-gradient(135deg, rgba(163,168,199,0.6) 0 1px, transparent 1px 3px)' }} />draining</span>
+        <span><i className="swatch" style={{ background: P.fleet }} />busy</span>
+        <span><i className="swatch" style={{ background: `rgba(${P.fleetRGB},0.14)`, boxShadow: `inset 0 0 0 1px rgba(${P.fleetRGB},0.5)` }} />idle</span>
+        <span><i className="swatch" style={{ boxShadow: `inset 0 0 0 1.4px ${P.warn}` }} />starting</span>
+        <span><i className="swatch" style={{ background: `repeating-linear-gradient(135deg, ${P.ink3} 0 1px, transparent 1px 3px)` }} />draining</span>
         <span className="faint" style={{ marginLeft: 'auto' }}>1 tile = {perTile} server{perTile > 1 ? 's' : ''}</span>
       </div>
     </div>

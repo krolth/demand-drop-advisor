@@ -1,5 +1,6 @@
 import * as echarts from 'echarts'
 import { useEffect, useRef } from 'react'
+import type { Palette } from '../theme'
 
 /** Mount an ECharts instance in a div and keep it sized. Returns refs to the element and instance. */
 export function useEChart() {
@@ -20,18 +21,15 @@ export function useEChart() {
   return { el, chart }
 }
 
-export const AXIS = {
-  ink2: '#a3a8c7',
-  ink3: '#6d7296',
-  grid: 'rgba(255,255,255,0.06)',
-  base: 'rgba(255,255,255,0.18)',
-}
 
-export const tooltipBase = {
-  backgroundColor: 'rgba(16,19,42,0.96)',
-  borderColor: 'rgba(255,255,255,0.14)',
+export const tooltipBase = (P: Palette) => ({
+  backgroundColor: P.tooltipBg,
+  borderColor: P.tooltipBorder,
   borderWidth: 1,
   padding: [8, 10],
-  textStyle: { color: '#e9ebf8', fontSize: 12 },
-  extraCssText: 'border-radius:10px; box-shadow: 0 8px 30px rgba(0,0,0,0.45);',
-}
+  textStyle: { color: P.ink, fontSize: 12 },
+  extraCssText: `border-radius:10px; box-shadow: ${P.tooltipShadow};`,
+})
+
+export const swatchHtml = (color: string) =>
+  `<i style="display:inline-block;width:8px;height:8px;border-radius:2px;background:${color};margin-right:6px"></i>`
