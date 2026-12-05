@@ -51,6 +51,17 @@ def step(at: int, value: float, ramp: int = 30) -> Mult:
     return f
 
 
+def launch(at: int, ramp: int = 5) -> Mult:
+    """Multiplier that is 0 before `at` (the game is not out yet), then opens to 1 over `ramp` minutes."""
+    def f(t: float) -> float:
+        if t < at:
+            return 0.0
+        if t >= at + ramp:
+            return 1.0
+        return (t - at) / ramp
+    return f
+
+
 def diurnal(t: float) -> float:
     h = (t / 60.0) % 24
     return C.DIURNAL_FLOOR + C.DIURNAL_AMP * math.cos(2 * math.pi * (h - C.DIURNAL_PEAK_HOUR) / 24)

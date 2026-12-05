@@ -25,10 +25,29 @@ def run(sid, adv, ticks=False):
     return Simulation(get_scenario(sid), adv, SimTools, record_ticks=ticks).run()
 
 
-def test_twelve_unique_scenarios():
+def test_thirteen_unique_scenarios():
     ids = [s.id for s in all_scenarios()]
-    assert len(ids) == 12 and len(set(ids)) == 12
-    assert len({s.fingerprint() for s in all_scenarios()}) == 12
+    assert len(ids) == 13 and len(set(ids)) == 13
+    assert len({s.fingerprint() for s in all_scenarios()}) == 13
+
+
+def test_launch_day_starts_empty_and_respects_start_quota():
+    r = run("S13", HoldAdvisor(), ticks=True)
+    before = [k for k in r.ticks if k["t"] < 18 * 60]
+    assert all(sum(k["population"].values()) == 0 for k in before)
+    assert all(k["fleet"]["active"] == C.MIN_FLEET for k in before)
+    prev = 0
+    for k in r.ticks:  # starting servers can grow by at most the quota per minute
+        assert k["fleet"]["starting"] - prev <= C.MAX_STARTS_PER_MIN
+        prev = k["fleet"]["starting"]
+    assert r.totals["peak_fleet"] > 9_000            # launch is about 1M players, far beyond a normal day
+    assert r.totals["n_incidents"] >= 1              # the gateway collapse is detected as a drop
+
+
+def test_launch_gateway_rebound_punishes_full_scale_down():
+    full, hold = run("S13", ConstantAdvisor(Action.scale_down_full)), run("S13", HoldAdvisor())
+    assert full.totals["unserved_player_minutes"] > 1.5 * hold.totals["unserved_player_minutes"]
+    assert full.totals["server_minutes"] < hold.totals["server_minutes"]
 
 
 def test_deterministic():

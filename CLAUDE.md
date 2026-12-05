@@ -1,5 +1,7 @@
 # Demand-Drop Advisor: working rules (build mode)
 
+Read docs/FLEET_VIZ_SPEC.md before touching the web app.
+
 Goal: a capstone for AI System Design. Decide hold / partial / full scale-down when player count drops. Due Thu Dec 10 11:59 PM IST.
 
 ## Hard rules
@@ -12,7 +14,7 @@ Goal: a capstone for AI System Design. Decide hold / partial / full scale-down w
 7. Authored ops notes make retrieval-assisted accuracy an UPPER BOUND; say so in the README.
 
 ## Built and tested offline (16 tests)
-Simulator, 12 scenarios, hindsight oracle and regret (weights 0.05/0.2/0.5/2.0; default 0.5 chosen a priori), approaches A, B, always-hold, agent C with a fake model, tools, synthetic past drops, runner, traces.
+Simulator, 13 scenarios (S13 Launch day added Dec 5), hindsight oracle and regret (weights 0.05/0.2/0.5/2.0; default 0.5 chosen a priori), approaches A, B, always-hold, agent C with a fake model, tools, synthetic past drops, runner, traces.
 
 ## NOT tested yet (needs your key / network)
 - Real LLM calls (`advisors/llm.py`), tool-call formatting with your provider, structured output on your model

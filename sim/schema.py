@@ -29,7 +29,7 @@ class Decision(BaseModel):
     action: Action = Field(description="hold = keep the fleet as it is; scale_down_partial = shrink to target_fleet_fraction of the fleet at the time of the drop; scale_down_full = shrink to what current demand needs plus headroom.")
     target_fleet_fraction: float = Field(description="1.0 for hold; 0.5 to 0.95 for scale_down_partial; 0.0 for scale_down_full.")
     suspected_cause: Cause = Field(description="Your best guess at why players dropped; use unknown if the data cannot tell.")
-    evidence_ids: list[str] = Field(description="Ids copied exactly from tool output that support the decision, e.g. upstream:console_a@19:02, past:PD-012, note:N-03.")
+    evidence_ids: list[str] = Field(description="Ids copied exactly from tool output that support the decision, e.g. H:012 (a past drop) or N:03 (an ops note). Only ids that appeared in tool output.")
     confidence: Literal["low", "medium", "high"]
     rationale: str = Field(description="Two to four sentences: what you think is happening and why this action costs least.")
 

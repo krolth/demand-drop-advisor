@@ -1,10 +1,10 @@
-"""Twelve one-day scenarios. Ground truth (`cause`) is used only for scoring, never shown to advisors.
+"""Thirteen one-day scenarios. Ground truth (`cause`) is used only for scoring, never shown to advisors.
 
 Numbers here are authored assumptions, not measurements. They were fixed before any advisor was run.
 """
 from __future__ import annotations
 
-from sim.model import CalendarEvent, Outage, Scenario, hhmm, step, window
+from sim.model import CalendarEvent, Outage, Scenario, hhmm, launch, step, window
 from sim.schema import Cause
 
 P = ("console_a", "console_b", "pc")
@@ -42,6 +42,14 @@ def _build() -> list[Scenario]:
                       outages=[Outage("console_a", hhmm(20), hhmm(21), "provider"), Outage("console_b", hhmm(20), hhmm(21), "provider")]))
     S.append(Scenario("S12", "Unexplained drop", "A 25% fall on every platform with no outage, no event and no error.", Cause.unknown, 112,
                       modifiers=[(("all",), step(hhmm(21), 0.75, ramp=10))]))
+    # Launch day: nobody can play before 18:00, then about 1M players want in at once (level 33 x the 30k normal peak).
+    # The provisioning quota (MAX_STARTS_PER_MIN) means the fleet takes about half an hour to catch up. At 18:25 our
+    # sign-on gateway collapses under the load for 30 minutes and every session is dropped; players rush back after the fix.
+    S.append(Scenario("S13", "Launch day", "Doors open at 18:00 to about 1M players; our sign-on gateway fails under load from 18:25 to 18:55.",
+                      Cause.global_fault, 113, level=33.0, viz=True,
+                      modifiers=[(("all",), launch(hhmm(18), ramp=5))],
+                      outages=[Outage("all", hhmm(18, 25), hhmm(18, 55), "ours_global", "signon_gateway returning 503 under launch load")],
+                      calendar=[CalendarEvent(hhmm(18), None, "launch", "Game launch: servers open 18:00")]))
     return S
 
 

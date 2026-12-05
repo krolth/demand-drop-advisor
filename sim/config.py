@@ -29,6 +29,7 @@ UPSTREAM_LAG_MIN = 2              # status page lags reality by this many minute
 
 # ---- fleet -------------------------------------------------------------------------------------
 SPIN_UP_MIN = 8                   # a new server takes this long to become ready (paid while starting)
+MAX_STARTS_PER_MIN = 400          # cloud provisioning quota: at most this many server starts per minute (binds only at launch scale)
 DRAIN_MIN = 3                     # a removed server is still paid for this long
 HEADROOM = 0.15                   # reactive need = demand * (1 + headroom) / players_per_server
 COOLDOWN_MIN = 30                 # outside incidents, scale down to the max need of the last 30 min

@@ -3,7 +3,8 @@
 One tick = one simulated minute. The only decision an advisor makes is the SCALE-DOWN posture during a detected
 drop ("incident"). Everything else is shared by all approaches:
 
-  scale-up    reactive: start servers whenever need (demand + headroom) exceeds active + starting
+  scale-up    reactive: start servers whenever need (demand + headroom) exceeds active + starting,
+              at most MAX_STARTS_PER_MIN per minute (a provisioning quota)
   scale-down  outside an incident: follow the max need of the last COOLDOWN_MIN minutes
               inside an incident: the advisor's latest decision
                  hold                keep the fleet size seen when the drop was detected
@@ -154,7 +155,7 @@ class Simulation:
             keep = max(C.MIN_FLEET, keep)
             have = active + len(starting)
             if base_need > have:
-                starting.extend([t + C.SPIN_UP_MIN] * (base_need - have))
+                starting.extend([t + C.SPIN_UP_MIN] * min(base_need - have, C.MAX_STARTS_PER_MIN))
             elif have > keep:
                 n = have - keep
                 cancel = min(n, len(starting))
