@@ -3,3 +3,6 @@ __pycache__/
 .env
 chroma_db/
 runs_fake/
+web/node_modules/
+web/dist/
+.venv/

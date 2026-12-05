@@ -10,6 +10,17 @@ Status: scaffold. Results, architecture figures and failure analysis are to be f
     python -m evals.runner --fake            # plumbing check only, not evaluation data
     python -m evals.runner --approaches A B H
 
+## Website (replay)
+    python -m evals.runner --approaches A B H       # real deterministic runs -> runs/
+    EMBEDDINGS=hash python -m evals.runner --fake --approaches C   # plumbing only -> runs_fake/
+    python -m server.export_web                     # runs/ (+ runs_fake/ where no real run exists) -> web/public/data/
+    cd web && npm install && npm run dev            # http://localhost:5173
+
+The site only replays logged runs: every number on screen comes from `web/public/data/`, which is exported from `runs/`.
+Approaches that only have fake-model runs are tagged FAKE, their scores are hidden, and a DEV DATA banner is shown.
+URL parameters for recording: `?s=S13&a=C&t=1100&play=0&cmp=1`. Keys: space play/pause, arrows step (shift = 10 min), 1/2/3 speed, C compare.
+`npm run build` produces a static site in `web/dist/` that needs no server and no API key.
+
 ## Assumptions (authored, not measured)
 All simulator constants live in `sim/config.py`. MAX_STARTS_PER_MIN (400 server starts per minute, a provisioning quota) was added for S13 Launch day; it binds only at launch scale, and S01-S12 oracle results were checked identical before and after it was added. Scoring is J = server_minutes + W x unserved_player_minutes, W = 0.5 (sensitivity 0.05, 0.2, 0.5, 2.0). The oracle is the best of 7 constant policies run on the same day.
 

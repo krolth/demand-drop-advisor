@@ -13,14 +13,16 @@ Goal: a capstone for AI System Design. Decide hold / partial / full scale-down w
 6. No secrets in the repo.
 7. Authored ops notes make retrieval-assisted accuracy an UPPER BOUND; say so in the README.
 
-## Built and tested offline (16 tests)
+## Built and tested offline (19 tests)
 Simulator, 13 scenarios (S13 Launch day added Dec 5), hindsight oracle and regret (weights 0.05/0.2/0.5/2.0; default 0.5 chosen a priori), approaches A, B, always-hold, agent C with a fake model, tools, synthetic past drops, runner, traces.
+
+## Website (built Dec 5)
+Replay site in `web/` (Vite + React + TS + ECharts; topology is custom SVG + canvas, not React Flow). Data comes from `python -m server.export_web`. Re-export after any new runs.
 
 ## NOT tested yet (needs your key / network)
 - Real LLM calls (`advisors/llm.py`), tool-call formatting with your provider, structured output on your model
 - Real embeddings (`EMBEDDINGS=openai|local`) and retrieval quality
 - Token usage and cost numbers, latency
-- The visualization (see docs/FLEET_VIZ_SPEC.md)
 
 ## Plan
 - Sun: set keys, run `python -m evals.runner --approaches C --scenarios S04` once, fix provider issues; then all scenarios x 3 runs.

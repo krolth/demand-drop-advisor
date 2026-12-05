@@ -167,11 +167,13 @@ class Simulation:
 
             # ---- sign-ons --------------------------------------------------------------------------------
             att, new, blocked = {}, {}, 0.0
+            blocked_p = {p: 0.0 for p in P}
             for p in P:
                 target_eff = sc.target(p, t) * (1 - G[p])
                 if down[p]:
                     att[p], new[p] = 0.0, 0.0
-                    blocked += target_eff / C.RECONNECT_TAU_MIN
+                    blocked_p[p] = target_eff / C.RECONNECT_TAU_MIN
+                    blocked += blocked_p[p]
                     continue
                 N[p] -= N[p] / C.MEAN_SESSION_MIN
                 gap = max(0.0, target_eff - N[p] - R[p])
@@ -212,6 +214,9 @@ class Simulation:
                     "population": {p: round(N[p]) for p in P},
                     "signon": {"attempts": round(A), "ok": round(admitted), "failed_no_capacity": round(failed_cap),
                                "failed_upstream": round(blocked), "queued": round(q)},
+                    "signon_by_platform": {p: {"attempts": round(att[p]), "ok": round(att[p] * admitted / A) if A > 0 else 0,
+                                               "blocked": round(blocked_p[p])} for p in P},
+                    "service_health": sc.service_health(t),
                     "fleet": {"active": active, "starting": len(starting), "draining": len(draining),
                               "capacity_players": cap, "utilization": round(n_total / cap, 3) if cap else 0.0},
                     "upstream": {p: sc.upstream_status(p, t) for p in P},

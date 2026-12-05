@@ -152,3 +152,21 @@ def test_runner_fake_is_separate_and_stamped(tmp_path):
     assert data["fake"] and data["banner"] == BANNER and len(data["rows"]) == 8
     rec = json.loads((tmp_path / "S04__C_agent__0.json").read_text())
     assert rec["fake"] and rec["banner"] == BANNER and rec["scenario_fingerprint"] and rec["config_fingerprint"]
+
+
+def test_web_export_contract(tmp_path):
+    from evals.runner import main as run_main
+    from server.export_web import main as export_main
+    runs, out = tmp_path / "runs", tmp_path / "web"
+    assert run_main(["--approaches", "A", "H", "--scenarios", "S04", "S13", "--out", str(runs)]) == 0
+    assert export_main(["--runs", str(runs), "--fake-runs", str(tmp_path / "none"), "--out", str(out)]) == 0
+    index = json.loads((out / "index.json").read_text())
+    s04 = next(s for s in index["scenarios"] if s["id"] == "S04")
+    assert {a["code"] for a in s04["approaches"]} == {"A", "H"} and not any(a["fake"] for a in s04["approaches"])
+    rec = json.loads((out / "S04" / "A_0.json").read_text())
+    assert all(len(v) == 1440 for v in rec["series"].values())
+    for d in rec["decisions"]:
+        Decision.model_validate(d["decision"])
+    scen = json.loads((out / "S13" / "scenario.json").read_text())
+    assert all(set(e) == {"t", "type", "platform"} for e in scen["events"])  # outage kind (= hidden cause) not exported
+    assert scen["oracle"]["best"][str(C.DEFAULT_W)]["policy"]

@@ -1,0 +1,234 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { loadIndex, loadScenario } from './data'
+import { clock } from './format'
+import type { ApproachCode, IndexData, RunData, ScenarioData } from './types'
+import { SPEEDS, usePlayback } from './usePlayback'
+import Topology from './components/Topology'
+import PopulationChart from './components/PopulationChart'
+import SignonChart from './components/SignonChart'
+import Timeline from './components/Timeline'
+import Scoreboard from './components/Scoreboard'
+import AdvisorPanel from './components/AdvisorPanel'
+
+type Loaded = { scenario: ScenarioData; runs: Partial<Record<ApproachCode, RunData>> }
+
+const AP_SHORT: Record<ApproachCode, string> = { A: 'Rules', B: 'Forecast', C: 'Agent', H: 'Hold' }
+
+function interestingStart(s: ScenarioData, runs: Loaded['runs']) {
+  const cands: number[] = []
+  for (const r of Object.values(runs)) if (r?.incidents[0]) cands.push(r.incidents[0].t0)
+  for (const e of s.events) cands.push(e.t)
+  for (const c of s.calendar) if (c.t >= 360) cands.push(c.t)
+  return cands.length ? Math.max(0, Math.min(...cands) - 50) : 17 * 60
+}
+
+export default function App() {
+  const [index, setIndex] = useState<IndexData | null>(null)
+  const [scenarioId, setScenarioId] = useState(() => new URLSearchParams(location.search).get('s') ?? 'S13')
+  const params = useMemo(() => new URLSearchParams(location.search), [])
+  const [focus, setFocus] = useState<ApproachCode>(() => (params.get('a') as ApproachCode) ?? 'C')
+  const [compare, setCompare] = useState(() => params.get('cmp') === '1')
+  const [loaded, setLoaded] = useState<Loaded | null>(null)
+  const [error, setError] = useState<string | null>(null)
+  const firstLoad = useRef(true)
+  const pb = usePlayback(loaded?.scenario.duration ?? 1440)
+
+  useEffect(() => {
+    loadIndex().then(setIndex).catch((e) => setError(String(e)))
+  }, [])
+
+  useEffect(() => {
+    if (!index) return
+    let cancelled = false
+    const first = firstLoad.current
+    pb.setPlaying(false)
+    loadScenario(index, scenarioId)
+      .then((l) => {
+        if (cancelled) return
+        setLoaded(l)
+        if (!l.runs[focus]) setFocus((Object.keys(l.runs)[0] as ApproachCode) ?? 'A')
+        const tq = params.get('t')
+        pb.seek(tq != null && first ? Number(tq) : interestingStart(l.scenario, l.runs))
+        pb.setPlaying(!(first && params.get('play') === '0'))
+        firstLoad.current = false
+      })
+      .catch((e) => setError(String(e)))
+    const url = new URL(location.href)
+    url.searchParams.set('s', scenarioId)
+    history.replaceState(null, '', url)
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [index, scenarioId])
+
+  // keyboard: space play/pause, arrows step, 1/2/3 speed, c compare
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.target as HTMLElement)?.tagName === 'SELECT') return
+      if (e.key === ' ') {
+        e.preventDefault()
+        pb.setPlaying((p) => !p)
+      } else if (e.key === 'ArrowRight') pb.seek(pb.tRef.current + (e.shiftKey ? 10 : 1))
+      else if (e.key === 'ArrowLeft') pb.seek(pb.tRef.current - (e.shiftKey ? 10 : 1))
+      else if (['1', '2', '3'].includes(e.key)) pb.setSpeed(SPEEDS[Number(e.key) - 1])
+      else if (e.key.toLowerCase() === 'c') setCompare((c) => !c)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [pb])
+
+  const scenMeta = index?.scenarios.find((s) => s.id === scenarioId)
+  const run = loaded?.runs[focus] ?? null
+  const fakeCodes = useMemo(() => (scenMeta?.approaches ?? []).filter((a) => a.fake).map((a) => a.code), [scenMeta])
+  const showFakeBanner = run?.fake || (compare && fakeCodes.length > 0)
+
+  if (error) return <div className="loading">Could not load replay data: {error}. Run <code>python -m server.export_web</code>.</div>
+  if (!index || !loaded || !run || !scenMeta) return <div className="loading">Loading replay…</div>
+  const { scenario, runs } = loaded
+  const firstIncident = run.incidents[0]
+
+  return (
+    <div className="app">
+      <header className="topbar">
+        <div className="brand">
+          <div className="brand-mark">
+            <svg width="20" height="20" viewBox="0 0 32 32">
+              <path d="M3 11h5l3 9 5-15 3 11h4l2-5h4" fill="none" stroke="#a99cff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+            </svg>
+          </div>
+          <div>
+            <div className="brand-name">Demand-Drop Advisor</div>
+            <div className="brand-sub">Game-server fleet replay</div>
+          </div>
+        </div>
+
+        <div className="ctrl-group">
+          <span className="ctrl-label">Scenario</span>
+          <select className="select" value={scenarioId} onChange={(e) => setScenarioId(e.target.value)} aria-label="Scenario">
+            {index.scenarios.map((s) => (
+              <option key={s.id} value={s.id}>
+                {s.id} · {s.title}
+                {s.viz ? '  ★' : ''}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="ctrl-group">
+          <span className="ctrl-label">Approach</span>
+          <div className="seg" role="tablist">
+            {index.approaches.map((a) => {
+              const avail = scenMeta.approaches.find((x) => x.code === a.code)
+              return (
+                <button
+                  key={a.code}
+                  className={focus === a.code && !compare ? 'on' : ''}
+                  disabled={!avail}
+                  title={a.label + (avail?.fake ? ' (fake model, dev data)' : '')}
+                  onClick={() => {
+                    setFocus(a.code)
+                    setCompare(false)
+                  }}
+                >
+                  <span className="swatch" style={{ background: `var(--ap-${a.code})` }} />
+                  {a.code} {AP_SHORT[a.code]}
+                </button>
+              )
+            })}
+            <button className={compare ? 'on' : ''} onClick={() => setCompare((c) => !c)} title="Compare all approaches (C)">
+              ⇆ Compare
+            </button>
+          </div>
+        </div>
+
+        <div className="ctrl-group">
+          <button className="icon-btn" onClick={() => pb.setPlaying((p) => !p)} aria-label={pb.playing ? 'Pause' : 'Play'} title="Play / pause (space)">
+            {pb.playing ? (
+              <svg width="14" height="14" viewBox="0 0 14 14"><rect x="2" y="1" width="3.5" height="12" rx="1" fill="#e9ebf8" /><rect x="8.5" y="1" width="3.5" height="12" rx="1" fill="#e9ebf8" /></svg>
+            ) : (
+              <svg width="14" height="14" viewBox="0 0 14 14"><path d="M3 1.5v11l9.5-5.5z" fill="#e9ebf8" /></svg>
+            )}
+          </button>
+          <div className="seg">
+            {SPEEDS.map((s, i) => (
+              <button key={s} className={pb.speed === s ? 'on' : ''} onClick={() => pb.setSpeed(s)} title={`${s} sim-min per second (${i + 1})`}>
+                {s}×
+              </button>
+            ))}
+          </div>
+          {firstIncident && (
+            <button className="ghost-btn" onClick={() => pb.seek(firstIncident.t0 - 20)} title="Jump to 20 minutes before the first detected drop">
+              ↦ Drop
+            </button>
+          )}
+        </div>
+
+        <div className="clock-box">
+          <span className="faint mono">sim time</span>
+          <span className="clock-big">{clock(pb.t)}</span>
+        </div>
+      </header>
+
+      <div className="caption-row">
+        <span className="caption-id">{scenario.id}</span>
+        <span style={{ fontWeight: 600 }}>{scenario.title}</span>
+        <span className="caption-text">— {scenario.caption}</span>
+        {showFakeBanner && (
+          <span className="banner" title={run.banner ?? ''}>
+            ⚠ DEV DATA, NOT EVALUATION RESULTS · approach C uses a scripted fake model
+          </span>
+        )}
+      </div>
+
+      <div className="panel">
+        <Timeline scenario={scenario} run={run} t={pb.t} onSeek={pb.seek} />
+      </div>
+
+      <div className="main">
+        <section className="panel">
+          <div className="panel-head">
+            <span className="title">Service topology</span>
+            <span>· {index.approaches.find((a) => a.code === focus)?.label}</span>
+            <span className="spacer" />
+            <span className="legend">
+              <span><i className="swatch" style={{ background: 'var(--good)', borderRadius: 99 }} />admitted</span>
+              <span><i className="swatch" style={{ background: 'var(--critical)', borderRadius: 99 }} />rejected, no capacity</span>
+              <span><i className="line dashed" style={{ borderColor: 'var(--ink-3)' }} />no traffic</span>
+            </span>
+          </div>
+          <div className="panel-body">
+            <Topology run={run} focus={focus} t={pb.t} tRef={pb.tRef} playingRef={pb.playingRef} speedRef={pb.speedRef} pps={index.config.players_per_server} />
+          </div>
+        </section>
+        <div className="right-col">
+          <section className="panel">
+            <PopulationChart scenario={scenario} runs={runs} focus={focus} compare={compare} t={pb.t} pps={index.config.players_per_server} />
+          </section>
+          <section className="panel">
+            <SignonChart run={run} t={pb.t} />
+          </section>
+        </div>
+      </div>
+
+      <div className="bottom">
+        <section className="panel">
+          <Scoreboard
+            index={index}
+            scenario={scenario}
+            runs={runs}
+            focus={focus}
+            compare={compare}
+            t={pb.t}
+            onFocus={(c) => {
+              setFocus(c)
+            }}
+          />
+        </section>
+        <section className="panel">
+          <AdvisorPanel scenario={scenario} run={run} focus={focus} t={pb.t} onSeek={pb.seek} label={index.approaches.find((a) => a.code === focus)?.label ?? focus} />
+        </section>
+      </div>
+    </div>
+  )
+}

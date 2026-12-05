@@ -1,0 +1,507 @@
+{
+ "config": {
+  "players_per_server": 100,
+  "spin_up_min": 8,
+  "max_starts_per_min": 400,
+  "default_w": 0.5,
+  "sensitivity_w": [
+   0.05,
+   0.2,
+   0.5,
+   2.0
+  ],
+  "config_fingerprint": "21c39c402682"
+ },
+ "approaches": [
+  {
+   "code": "A",
+   "name": "A_rules",
+   "label": "Rule-based autoscaler"
+  },
+  {
+   "code": "B",
+   "name": "B_forecast",
+   "label": "Statistical forecast"
+  },
+  {
+   "code": "C",
+   "name": "C_agent",
+   "label": "ReAct agent"
+  },
+  {
+   "code": "H",
+   "name": "H_always_hold",
+   "label": "Always hold (reference)"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "S01",
+   "title": "Ordinary day",
+   "caption": "Normal daily rhythm, no incident.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "title": "Event ends",
+   "caption": "A weekend event ends at 22:00 and players leave together.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "title": "Certificate failure on one platform",
+   "caption": "console_a sign-in certificate fails for 70 minutes; players return after the fix.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "title": "Provider outage with rebound",
+   "caption": "console_a's network provider is down for 75 minutes; everyone returns at once.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "title": "Our sign-on gateway fails",
+   "caption": "Our own gateway rejects sign-ons on every platform for 40 minutes.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "title": "Winter break",
+   "caption": "School holidays: more players all day, longer evenings.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "title": "Short provider blip",
+   "caption": "console_b's provider drops for 15 minutes.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "title": "Long provider outage",
+   "caption": "console_b's provider is down for 100 minutes during peak.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S09",
+   "title": "Players leave after a patch",
+   "caption": "A patch is unpopular; every platform settles 30% lower over an hour.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "title": "Planned maintenance",
+   "caption": "Announced maintenance window; servers are expected to empty.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S11",
+   "title": "Two providers fail together",
+   "caption": "Both console providers are down for 60 minutes.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "title": "Unexplained drop",
+   "caption": "A 25% fall on every platform with no outage, no event and no error.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "title": "Launch day",
+   "caption": "Doors open at 18:00 to about 1M players; our sign-on gateway fails under load from 18:25 to 18:55.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0
+     ],
+     "fake": true
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  }
+ ]
+}
