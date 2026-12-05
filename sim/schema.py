@@ -1,0 +1,69 @@
+"""Typed decision and snapshot shared by every approach, the tools, the scorer, and the website.
+
+Fields have no defaults on purpose: some providers' strict JSON-schema modes reject optional fields.
+"""
+from __future__ import annotations
+
+from enum import Enum
+from typing import Literal
+
+from pydantic import BaseModel, Field
+
+
+class Action(str, Enum):
+    hold = "hold"
+    scale_down_partial = "scale_down_partial"
+    scale_down_full = "scale_down_full"
+
+
+class Cause(str, Enum):
+    expected_decline = "expected_decline"
+    provider_outage = "provider_outage"
+    platform_fault = "platform_fault"
+    global_fault = "global_fault"
+    demand_shift = "demand_shift"
+    unknown = "unknown"
+
+
+class Decision(BaseModel):
+    action: Action = Field(description="hold = keep the fleet as it is; scale_down_partial = shrink to target_fleet_fraction of the fleet at the time of the drop; scale_down_full = shrink to what current demand needs plus headroom.")
+    target_fleet_fraction: float = Field(description="1.0 for hold; 0.5 to 0.95 for scale_down_partial; 0.0 for scale_down_full.")
+    suspected_cause: Cause = Field(description="Your best guess at why players dropped; use unknown if the data cannot tell.")
+    evidence_ids: list[str] = Field(description="Ids copied exactly from tool output that support the decision, e.g. upstream:console_a@19:02, past:PD-012, note:N-03.")
+    confidence: Literal["low", "medium", "high"]
+    rationale: str = Field(description="Two to four sentences: what you think is happening and why this action costs least.")
+
+
+def keep_fraction(d: Decision) -> float:
+    """Fraction of the fleet-at-trigger the decision keeps (1.0 hold, 0.0 means 'follow demand')."""
+    if d.action == Action.hold:
+        return 1.0
+    if d.action == Action.scale_down_full:
+        return 0.0
+    return min(0.95, max(0.3, d.target_fleet_fraction))
+
+
+class Snapshot(BaseModel):
+    t: int
+    clock: str
+    minutes_since_trigger: int
+    drop_pct: float                       # drop of smoothed concurrent players vs the reference level
+    reference_players: int
+    observed_players: int
+    change_30m_pct: dict[str, float]      # per platform, % change over the last 30 minutes
+    fleet_active: int
+    fleet_starting: int
+    fleet_draining: int
+    fleet_capacity_players: int
+    fleet_at_trigger: int
+    previous_decision: Decision | None
+
+    def as_text(self) -> str:
+        ch = ", ".join(f"{p} {v:+.0f}%" for p, v in self.change_30m_pct.items())
+        prev = (f"previous decision: {self.previous_decision.action.value} "
+                f"(fraction {self.previous_decision.target_fleet_fraction})" if self.previous_decision else "previous decision: none (first look)")
+        return (f"DROP ALERT at {self.clock} ({self.minutes_since_trigger} min since the drop was detected)\n"
+                f"concurrent players now {self.observed_players} vs {self.reference_players} before the drop ({self.drop_pct:.0f}% lower)\n"
+                f"change over the last 30 min by platform: {ch}\n"
+                f"fleet: {self.fleet_active} active, {self.fleet_starting} starting, {self.fleet_draining} draining; "
+                f"capacity {self.fleet_capacity_players} players; {self.fleet_at_trigger} servers when the drop was detected\n{prev}")

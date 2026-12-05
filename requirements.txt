@@ -1,0 +1,13 @@
+# core (tested offline in the build sandbox, Python 3.13)
+langgraph==1.2.25
+langchain-core==1.9.1
+langchain-chroma==1.2.0
+langchain-text-splitters==1.2.0
+chromadb==1.5.9
+pydantic==2.14.4
+numpy==2.5.5
+pytest==9.2.0
+# real model + embeddings: install what you use (NOT exercised in the sandbox; pin after first real run)
+# langchain-openai
+# langchain-anthropic
+# langchain-huggingface sentence-transformers   (EMBEDDINGS=local)

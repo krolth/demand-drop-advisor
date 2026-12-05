@@ -1,0 +1,602 @@
+[
+ {
+  "id": "H:000",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_b"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 22655,
+  "server_minutes_saved_by_full": 5968,
+  "summary": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+ },
+ {
+  "id": "H:001",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.9",
+  "unserved_if_full": 37657,
+  "server_minutes_saved_by_full": 12560,
+  "summary": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.9; releasing everything would have left 37657 unserved player-minutes and saved 12560 server-minutes."
+ },
+ {
+  "id": "H:002",
+  "cause": "platform_fault",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 36078,
+  "server_minutes_saved_by_full": 3863,
+  "summary": "platform fault on console_a; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 36078 unserved player-minutes and saved 3863 server-minutes."
+ },
+ {
+  "id": "H:003",
+  "cause": "global_fault",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "partial_0.7",
+  "unserved_if_full": 172488,
+  "server_minutes_saved_by_full": 10628,
+  "summary": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 172488 unserved player-minutes and saved 10628 server-minutes."
+ },
+ {
+  "id": "H:004",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "16:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "event"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 16280,
+  "summary": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+ },
+ {
+  "id": "H:005",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "16:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "event"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 17224,
+  "summary": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17224 server-minutes."
+ },
+ {
+  "id": "H:006",
+  "cause": "demand_shift",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "19:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "patch"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 11352,
+  "summary": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 11352 server-minutes."
+ },
+ {
+  "id": "H:007",
+  "cause": "unknown",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 8328,
+  "summary": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+ },
+ {
+  "id": "H:008",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 28612,
+  "server_minutes_saved_by_full": 7759,
+  "summary": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 28612 unserved player-minutes and saved 7759 server-minutes."
+ },
+ {
+  "id": "H:009",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "18:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 37980,
+  "server_minutes_saved_by_full": 7001,
+  "summary": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 37980 unserved player-minutes and saved 7001 server-minutes."
+ },
+ {
+  "id": "H:010",
+  "cause": "platform_fault",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.7",
+  "unserved_if_full": 34942,
+  "server_minutes_saved_by_full": 12901,
+  "summary": "platform fault on console_a; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 34942 unserved player-minutes and saved 12901 server-minutes."
+ },
+ {
+  "id": "H:011",
+  "cause": "global_fault",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "19:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 171563,
+  "server_minutes_saved_by_full": 4982,
+  "summary": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 171563 unserved player-minutes and saved 4982 server-minutes."
+ },
+ {
+  "id": "H:012",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "19:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "maintenance"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 21345,
+  "summary": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 21345 server-minutes."
+ },
+ {
+  "id": "H:013",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "maintenance"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 22005,
+  "summary": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22005 server-minutes."
+ },
+ {
+  "id": "H:014",
+  "cause": "demand_shift",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "patch"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 10054,
+  "summary": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10054 server-minutes."
+ },
+ {
+  "id": "H:015",
+  "cause": "unknown",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 5321,
+  "summary": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+ },
+ {
+  "id": "H:016",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_b"
+  ],
+  "start_clock": "19:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 25413,
+  "server_minutes_saved_by_full": 8153,
+  "summary": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+ },
+ {
+  "id": "H:017",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 36707,
+  "server_minutes_saved_by_full": 3456,
+  "summary": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 36707 unserved player-minutes and saved 3456 server-minutes."
+ },
+ {
+  "id": "H:018",
+  "cause": "platform_fault",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.7",
+  "unserved_if_full": 32305,
+  "server_minutes_saved_by_full": 12187,
+  "summary": "platform fault on console_a; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 32305 unserved player-minutes and saved 12187 server-minutes."
+ },
+ {
+  "id": "H:019",
+  "cause": "global_fault",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 144082,
+  "server_minutes_saved_by_full": 7801,
+  "summary": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 144082 unserved player-minutes and saved 7801 server-minutes."
+ },
+ {
+  "id": "H:020",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "13:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "event"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 10732,
+  "summary": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10732 server-minutes."
+ },
+ {
+  "id": "H:021",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "event"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 17736,
+  "summary": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17736 server-minutes."
+ },
+ {
+  "id": "H:022",
+  "cause": "demand_shift",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "18:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "patch"
+  ],
+  "single_platform": false,
+  "best_policy": "hold",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 0,
+  "summary": "demand shift on all; calendar: patch; best policy in hindsight: hold; releasing everything would have left 0 unserved player-minutes and saved 0 server-minutes."
+ },
+ {
+  "id": "H:023",
+  "cause": "unknown",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 10394,
+  "summary": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+ },
+ {
+  "id": "H:024",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_b"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 25318,
+  "server_minutes_saved_by_full": 10495,
+  "summary": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25318 unserved player-minutes and saved 10495 server-minutes."
+ },
+ {
+  "id": "H:025",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "18:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.9",
+  "unserved_if_full": 42756,
+  "server_minutes_saved_by_full": 1637,
+  "summary": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.9; releasing everything would have left 42756 unserved player-minutes and saved 1637 server-minutes."
+ },
+ {
+  "id": "H:026",
+  "cause": "platform_fault",
+  "platforms": [
+   "console_b"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 25726,
+  "server_minutes_saved_by_full": 3993,
+  "summary": "platform fault on console_b; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 25726 unserved player-minutes and saved 3993 server-minutes."
+ },
+ {
+  "id": "H:027",
+  "cause": "global_fault",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 166359,
+  "server_minutes_saved_by_full": 4567,
+  "summary": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 166359 unserved player-minutes and saved 4567 server-minutes."
+ },
+ {
+  "id": "H:028",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "maintenance"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 22174,
+  "summary": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22174 server-minutes."
+ },
+ {
+  "id": "H:029",
+  "cause": "expected_decline",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "maintenance"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 22193,
+  "summary": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22193 server-minutes."
+ },
+ {
+  "id": "H:030",
+  "cause": "demand_shift",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [
+   "patch"
+  ],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 10480,
+  "summary": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10480 server-minutes."
+ },
+ {
+  "id": "H:031",
+  "cause": "unknown",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "scale_down_full",
+  "unserved_if_full": 0,
+  "server_minutes_saved_by_full": 13269,
+  "summary": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 13269 server-minutes."
+ },
+ {
+  "id": "H:032",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.7",
+  "unserved_if_full": 32170,
+  "server_minutes_saved_by_full": 15887,
+  "summary": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.7; releasing everything would have left 32170 unserved player-minutes and saved 15887 server-minutes."
+ },
+ {
+  "id": "H:033",
+  "cause": "provider_outage",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "18:00",
+  "provider_outage": true,
+  "our_service_error": false,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.8",
+  "unserved_if_full": 30933,
+  "server_minutes_saved_by_full": 6074,
+  "summary": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 30933 unserved player-minutes and saved 6074 server-minutes."
+ },
+ {
+  "id": "H:034",
+  "cause": "platform_fault",
+  "platforms": [
+   "console_a"
+  ],
+  "start_clock": "17:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": true,
+  "best_policy": "partial_0.9",
+  "unserved_if_full": 45500,
+  "server_minutes_saved_by_full": 1582,
+  "summary": "platform fault on console_a; our service health showed errors; best policy in hindsight: partial_0.9; releasing everything would have left 45500 unserved player-minutes and saved 1582 server-minutes."
+ },
+ {
+  "id": "H:035",
+  "cause": "global_fault",
+  "platforms": [
+   "all"
+  ],
+  "start_clock": "20:00",
+  "provider_outage": false,
+  "our_service_error": true,
+  "calendar": [],
+  "single_platform": false,
+  "best_policy": "partial_0.7",
+  "unserved_if_full": 132745,
+  "server_minutes_saved_by_full": 13665,
+  "summary": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 132745 unserved player-minutes and saved 13665 server-minutes."
+ }
+]
