@@ -190,7 +190,7 @@ export default function Topology(props: {
 
   return (
     <div className="topo-wrap" ref={wrapRef}>
-      <div className="topo-stage" style={{ width: W, height: H, transform: `scale(${scale})` }}>
+      <div className="topo-stage" style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${scale})` }}>
         <Lane x={16} y={20} w={240} h={524} color="var(--lane-players)" tag="P" name="Players" />
         <Lane x={342} y={20} w={260} h={524} color="var(--lane-services)" tag="S" name="Our services" />
         <Lane x={702} y={20} w={390} h={524} color="var(--lane-fleet)" tag="F" name="Fleet" />
