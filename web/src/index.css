@@ -327,3 +327,18 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px s
 .t-warn { color: var(--t-warn); }
 .theme-btn { width: 34px; height: 34px; border-radius: 10px; border: 1px solid var(--border); background: var(--panel); cursor: pointer; display: grid; place-items: center; color: var(--ink-2); }
 .theme-btn:hover { color: var(--ink); border-color: var(--border-strong); }
+
+/* ---------- topology hover cards ---------- */
+.tippable { cursor: help; }
+.edge-label.tippable { pointer-events: auto; }
+.tippable:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.topo-tip {
+  position: fixed; z-index: 50; max-width: 320px; pointer-events: none;
+  background: var(--panel); color: var(--ink-2); border: 1px solid var(--border-strong); border-radius: 12px;
+  box-shadow: 0 2px 4px rgba(23, 26, 46, 0.08), 0 12px 32px rgba(23, 26, 46, 0.16);
+  padding: 10px 12px; font-size: 12px; line-height: 1.5; display: flex; flex-direction: column; gap: 6px;
+}
+.topo-tip-title { color: var(--ink); font-weight: 700; font-size: 13px; }
+.topo-tip ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
+.topo-tip-now { border-top: 1px solid var(--border); padding-top: 6px; color: var(--ink); }
+.topo-tip-now span { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-accent); margin-bottom: 1px; }

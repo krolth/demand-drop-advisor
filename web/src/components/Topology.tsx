@@ -1,10 +1,13 @@
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type MutableRefObject, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useMemo, useRef, useState, type FocusEvent, type HTMLAttributes, type MouseEvent, type MutableRefObject, type ReactNode } from 'react'
 import { at, decisionAt, incidentAt } from '../data'
 import { ACTION_LABEL, CAUSE_LABEL, compact, int, pct } from '../format'
 import { PLATFORMS, PLATFORM_LABEL, type ApproachCode, type Platform, type RunData } from '../types'
 import { rgb, usePalette, type Palette } from '../theme'
 import FleetTiles from './FleetTiles'
 import StatusBadge, { type StatusKind } from './StatusBadge'
+import { ADVISOR_BY_APPROACH, TIPS, TopoTip } from './TopoTip'
+
+type Hover = HTMLAttributes<HTMLDivElement>
 
 const W = 1100
 const H = 560
@@ -58,6 +61,15 @@ export default function Topology(props: {
   const wrapRef = useRef<HTMLDivElement>(null)
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [scale, setScale] = useState(1)
+  const [tip, setTip] = useState<{ key: string; x: number; y: number } | null>(null)
+  const hover = (key: string): Hover => ({
+    onMouseEnter: (e: MouseEvent) => setTip({ key, x: e.clientX, y: e.clientY }),
+    onMouseMove: (e: MouseEvent) => setTip({ key, x: e.clientX, y: e.clientY }),
+    onMouseLeave: () => setTip(null),
+    onFocus: (e: FocusEvent<HTMLDivElement>) => { const r = e.currentTarget.getBoundingClientRect(); setTip({ key, x: r.right - 8, y: r.top }) },
+    onBlur: () => setTip(null),
+    tabIndex: 0,
+  })
   const P = usePalette()
   const palRef = useRef<Palette>(P)
   palRef.current = P
@@ -188,12 +200,46 @@ export default function Topology(props: {
   const cap = s.active[i] * pps
   const paidNow = s.active[i] + s.starting[i] + s.draining[i]
 
+  /** One sentence on what this element is doing at the current minute. */
+  const nowText = (key: string): string | undefined => {
+    const okShare = (ok: number, att: number) => (att > 0 ? pct(ok / att) : '100%')
+    if ((PLATFORMS as readonly string[]).includes(key) || key.startsWith('edge-signon-')) {
+      const p = (key.startsWith('edge-signon-') ? key.slice(12) : key) as Platform
+      const up = at(run.upstream[p], i)
+      if (up === 'outage') return `The provider is down. ${int(s[`pop_${p}`][i])} players still online; new sign-ins cannot reach us.`
+      if (s[`blocked_${p}`][i] > 0) return `Provider is up, but our side is failing: about ${compact(s[`blocked_${p}`][i])} players/min trying to sign in are blocked before they reach us, so sign-ons/min shows 0.`
+      return `${int(s[`pop_${p}`][i])} online, ${compact(s[`att_${p}`][i])} sign-ons/min, ${okShare(s[`ok_${p}`][i], s[`att_${p}`][i])} admitted.`
+    }
+    switch (key) {
+      case 'gateway':
+        return gw !== 'ok' ? `Failing: ${gw.replace('error: ', '')}.` : `${compact(s.attempts[i])} requests/min; ${s.attempts[i] > 0 ? pct(s.failed_cap[i] / s.attempts[i], 1) : '0%'} rejected for lack of capacity.`
+      case 'auth':
+        return auth !== 'ok' ? `Failing: ${auth.replace('error: ', '')}.` : `${int(totalPop)} sessions open; certificates valid.`
+      case 'allocator':
+        if (s.failed_cap[i] > 0.5) return `Full: ${compact(s.failed_cap[i])} players/min turned away, ${compact(s.queued[i])} retrying.`
+        return s.ok[i] > 0.5 ? `${compact(s.ok[i])} placed/min; every request found a server.` : 'Idle: no players arriving.'
+      case 'fleet':
+        return `${int(s.active[i])} running, ${int(s.starting[i])} starting, ${int(s.draining[i])} draining, for ${compact(totalPop)} players (${cap > 0 ? pct(totalPop / cap) : '0%'} full).`
+      case 'advisor':
+      case 'edge-policy':
+        if (dec && dec.active) return `${sentence(ACTION_LABEL[dec.rec.decision.action])}${dec.rec.decision.action === 'scale_down_partial' ? ` to ${pct(dec.rec.decision.target_fleet_fraction)}` : ''}, decided ${dec.rec.clock}; suspected cause: ${(CAUSE_LABEL[dec.rec.decision.suspected_cause] ?? dec.rec.decision.suspected_cause).toLowerCase()}.`
+        return inc ? `Drop detected ${inc.clock0}; waiting for the first decision.` : 'No drop in progress; the shared autoscaler follows demand.'
+      case 'edge-session':
+      case 'edge-allocate':
+      case 'edge-place':
+        return s.attempts[i] < 1 ? 'No traffic.' : `${compact(s.ok[i])} of ${compact(s.attempts[i])} sign-ons/min get through (${okShare(s.ok[i], s.attempts[i])}).`
+    }
+    return undefined
+  }
+  const sentence = (x: string) => x.charAt(0) + x.slice(1).toLowerCase()
+  const edgeTip = (id: string) => (id.startsWith('p-') ? `edge-signon-${id.slice(2)}` : id === 'gw-auth' ? 'edge-session' : id === 'auth-alloc' ? 'edge-allocate' : id === 'alloc-fleet' ? 'edge-place' : 'edge-policy')
+
   return (
     <div className="topo-wrap" ref={wrapRef}>
       <div className="topo-stage" style={{ width: W, height: H, transform: `translate(-50%, -50%) scale(${scale})` }}>
-        <Lane x={16} y={20} w={240} h={524} color="var(--lane-players)" tag="P" name="Players" />
-        <Lane x={342} y={20} w={260} h={524} color="var(--lane-services)" tag="S" name="Our services" />
-        <Lane x={702} y={20} w={390} h={524} color="var(--lane-fleet)" tag="F" name="Fleet" />
+        <Lane x={16} y={20} w={240} h={524} color="var(--lane-players)" tag="P" name="Players" hover={hover('lane-players')} />
+        <Lane x={342} y={20} w={260} h={524} color="var(--lane-services)" tag="S" name="Our services" hover={hover('lane-services')} />
+        <Lane x={702} y={20} w={390} h={524} color="var(--lane-fleet)" tag="F" name="Fleet" hover={hover('lane-fleet')} />
 
         <svg width={W} height={H} style={{ position: 'absolute', inset: 0 }}>
           <defs>
@@ -221,10 +267,10 @@ export default function Topology(props: {
         </svg>
         {edges.map((e) => {
           const f = e.flow(i)
-          if (e.advisor) return <div key={e.id} className="edge-label" style={{ left: e.lp[0], top: e.lp[1] }}>{e.label}</div>
+          if (e.advisor) return <div key={e.id} className="edge-label tippable" style={{ left: e.lp[0], top: e.lp[1] }} {...hover(edgeTip(e.id))}>{e.label}</div>
           const bad = f.okShare < 0.98 && f.rate > 1
           return (
-            <div key={e.id} className={`edge-label ${f.dead ? 'dead' : bad ? 'bad' : ''}`} style={{ left: e.lp[0], top: e.lp[1] }}>
+            <div key={e.id} className={`edge-label tippable ${f.dead ? 'dead' : bad ? 'bad' : ''}`} style={{ left: e.lp[0], top: e.lp[1] }} {...hover(edgeTip(e.id))}>
               {f.dead ? 'no traffic' : e.text ? e.text(i) : `${e.label} · ${compact(f.rate)}/min`}
             </div>
           )
@@ -237,7 +283,7 @@ export default function Topology(props: {
           const blocked = s[`blocked_${p}`][i] > 0
           const kind: StatusKind = up === 'outage' ? 'outage' : blocked ? 'error' : 'ok'
           return (
-            <Node key={p} x={PCARD.x} y={PY[p]} w={PCARD.w} h={PCARD.h} cls={kind !== 'ok' ? 'bad' : ''}
+            <Node key={p} hover={hover(p)} x={PCARD.x} y={PY[p]} w={PCARD.w} h={PCARD.h} cls={kind !== 'ok' ? 'bad' : ''}
               icon={p === 'pc' ? 'PC' : p === 'console_a' ? 'A' : 'B'} iconBg={`var(--p-${p})`} name={PLATFORM_LABEL[p]}
               status={<StatusBadge kind={kind} label={up === 'outage' ? 'PROVIDER DOWN' : blocked ? 'BLOCKED' : 'OK'} />}>
               <div className="metric-line"><span>{int(s[`pop_${p}`][i])}</span><span className="k">online</span></div>
@@ -251,20 +297,20 @@ export default function Topology(props: {
         })}
 
         {/* Our services */}
-        <Node x={SCARD.x} y={SY.gw} w={SCARD.w} h={SCARD.h} cls={gw !== 'ok' ? 'bad' : ''} icon="GW" iconBg="var(--lane-services)" name="Sign-on gateway"
+        <Node hover={hover('gateway')} x={SCARD.x} y={SY.gw} w={SCARD.w} h={SCARD.h} cls={gw !== 'ok' ? 'bad' : ''} icon="GW" iconBg="var(--lane-services)" name="Sign-on gateway"
           status={<StatusBadge kind={gw !== 'ok' ? 'error' : 'ok'} label={gw !== 'ok' ? 'ERROR' : 'OK'} />}>
           <div className="metric-line"><span>{compact(s.attempts[i])}</span><span className="k">req/min</span><span style={{ marginLeft: 'auto' }}>{compact(s.ok[i])}</span><span className="k">ok</span></div>
           {gw !== 'ok' ? <div className="metric-line t-bad" style={{ fontSize: 11 }}>{gw.replace('error: ', '')}</div>
             : <div className="metric-line"><span>{s.attempts[i] > 0 ? pct(s.failed_cap[i] / s.attempts[i], 1) : '0.0%'}</span><span className="k">rejected</span></div>}
           <Util v={s.attempts[i] > 0 ? s.ok[i] / s.attempts[i] : 0} color="var(--lane-services)" />
         </Node>
-        <Node x={SCARD.x} y={SY.auth} w={SCARD.w} h={SCARD.h} cls={auth !== 'ok' ? 'bad' : ''} icon="AU" iconBg="var(--lane-services)" name="Auth / session"
+        <Node hover={hover('auth')} x={SCARD.x} y={SY.auth} w={SCARD.w} h={SCARD.h} cls={auth !== 'ok' ? 'bad' : ''} icon="AU" iconBg="var(--lane-services)" name="Auth / session"
           status={<StatusBadge kind={auth !== 'ok' ? 'error' : 'ok'} label={auth !== 'ok' ? 'ERROR' : 'OK'} />}>
           <div className="metric-line"><span>{int(totalPop)}</span><span className="k">sessions</span></div>
           {auth !== 'ok' ? <div className="metric-line t-bad" style={{ fontSize: 11 }}>{auth.replace('error: ', '')}</div>
             : <div className="metric-line"><span className="k">certificates valid</span></div>}
         </Node>
-        <Node x={SCARD.x} y={SY.alloc} w={SCARD.w} h={SCARD.h} cls={allocStatus !== 'ok' ? 'warn' : ''} icon="AL" iconBg="var(--lane-services)" name="Allocator"
+        <Node hover={hover('allocator')} x={SCARD.x} y={SY.alloc} w={SCARD.w} h={SCARD.h} cls={allocStatus !== 'ok' ? 'warn' : ''} icon="AL" iconBg="var(--lane-services)" name="Allocator"
           status={<StatusBadge kind={allocStatus} label={allocStatus === 'ok' ? 'OK' : 'NO CAPACITY'} />}>
           <div className="metric-line"><span>{compact(s.ok[i])}</span><span className="k">placed/min</span></div>
           <div className="metric-line">
@@ -274,7 +320,7 @@ export default function Topology(props: {
         </Node>
 
         {/* Fleet */}
-        <Node x={FLEET.x} y={FLEET.y} w={FLEET.w} h={FLEET.h} cls={pulse ? 'pulse' : s.failed_cap[i] > 0.5 ? 'warn' : ''} icon="GS" iconBg="var(--lane-fleet)" name="Game servers"
+        <Node hover={hover('fleet')} x={FLEET.x} y={FLEET.y} w={FLEET.w} h={FLEET.h} cls={pulse ? 'pulse' : s.failed_cap[i] > 0.5 ? 'warn' : ''} icon="GS" iconBg="var(--lane-fleet)" name="Game servers"
           status={<span className="mono" style={{ fontSize: 11, color: 'var(--ink-2)' }}>{int(paidNow)} paid/min</span>}>
           <div className="metric-line">
             <span>{int(s.active[i])}</span><span className="k">active</span>
@@ -290,7 +336,7 @@ export default function Topology(props: {
         </Node>
 
         {/* Advisor */}
-        <Node x={ADV.x} y={ADV.y} w={ADV.w} h={ADV.h} cls={pulse ? 'pulse' : ''} icon="AI" iconBg={`var(--ap-${props.focus})`} name={`Advisor · ${props.focus}`}
+        <Node hover={hover('advisor')} x={ADV.x} y={ADV.y} w={ADV.w} h={ADV.h} cls={pulse ? 'pulse' : ''} icon="AI" iconBg={`var(--ap-${props.focus})`} name={`Advisor · ${props.focus}`}
           status={inc ? <span className="chip live" style={{ padding: '1px 7px' }}>drop · {i - inc.t0} min</span> : <span className="faint" style={{ fontSize: 11 }}>watching</span>}>
           {dec && dec.active ? (
             <>
@@ -313,14 +359,23 @@ export default function Topology(props: {
           )}
         </Node>
       </div>
+      {tip && TIPS[tip.key.startsWith('edge-signon-') ? 'edge-signon' : tip.key] && (
+        <TopoTip
+          info={TIPS[tip.key.startsWith('edge-signon-') ? 'edge-signon' : tip.key]}
+          extra={tip.key === 'advisor' ? ADVISOR_BY_APPROACH[props.focus] : undefined}
+          now={nowText(tip.key)}
+          x={tip.x}
+          y={tip.y}
+        />
+      )}
     </div>
   )
 }
 
-function Lane(p: { x: number; y: number; w: number; h: number; color: string; tag: string; name: string }) {
+function Lane(p: { x: number; y: number; w: number; h: number; color: string; tag: string; name: string; hover?: Hover }) {
   return (
     <div className="lane" style={{ left: p.x, top: p.y, width: p.w, height: p.h, borderColor: `color-mix(in srgb, ${p.color} 45%, transparent)`, background: `color-mix(in srgb, ${p.color} 3%, transparent)` }}>
-      <div className="lane-tag" style={{ borderColor: `color-mix(in srgb, ${p.color} 60%, transparent)`, color: p.color }}>
+      <div className="lane-tag tippable" {...p.hover} style={{ borderColor: `color-mix(in srgb, ${p.color} 60%, transparent)`, color: p.color }}>
         <i style={{ background: p.color }}>{p.tag}</i>
         {p.name}
       </div>
@@ -328,9 +383,9 @@ function Lane(p: { x: number; y: number; w: number; h: number; color: string; ta
   )
 }
 
-function Node(p: { x: number; y: number; w: number; h: number; cls?: string; icon: string; iconBg: string; name: string; status: ReactNode; children: ReactNode }) {
+function Node(p: { x: number; y: number; w: number; h: number; cls?: string; icon: string; iconBg: string; name: string; status: ReactNode; children: ReactNode; hover?: Hover }) {
   return (
-    <div className={`node ${p.cls ?? ''}`} style={{ left: p.x, top: p.y, width: p.w, height: p.h }}>
+    <div className={`node tippable ${p.cls ?? ''}`} style={{ left: p.x, top: p.y, width: p.w, height: p.h }} {...p.hover}>
       <div className="node-head">
         <span className="node-icon" style={{ background: p.iconBg }}>{p.icon}</span>
         <span className="grow">{p.name}</span>
