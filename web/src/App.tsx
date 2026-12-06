@@ -29,6 +29,7 @@ export default function App() {
   const params = useMemo(() => new URLSearchParams(location.search), [])
   const [focus, setFocus] = useState<ApproachCode>(() => (params.get('a') as ApproachCode) ?? 'C')
   const [compare, setCompare] = useState(() => params.get('cmp') === '1')
+  const [view, setView] = useState<'charts' | 'topo'>(() => (params.get('view') === 'topo' ? 'topo' : 'charts'))
   const [mode, setMode] = useState<Mode>(() => (params.get('theme') === 'dark' ? 'dark' : (localStorage.getItem('dda-theme') as Mode) || 'light'))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -69,7 +70,14 @@ export default function App() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, scenarioId])
 
-  // keyboard: space play/pause, arrows step, 1/2/3 speed, c compare
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (view === 'topo') url.searchParams.set('view', 'topo')
+    else url.searchParams.delete('view')
+    history.replaceState(null, '', url)
+  }, [view])
+
+  // keyboard: space play/pause, arrows step, 1/2/3 speed, c compare, t tab
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'SELECT') return
@@ -80,6 +88,7 @@ export default function App() {
       else if (e.key === 'ArrowLeft') pb.seek(pb.tRef.current - (e.shiftKey ? 10 : 1))
       else if (['1', '2', '3'].includes(e.key)) pb.setSpeed(SPEEDS[Number(e.key) - 1])
       else if (e.key.toLowerCase() === 'c') setCompare((c) => !c)
+      else if (e.key.toLowerCase() === 't') setView((v) => (v === 'charts' ? 'topo' : 'charts'))
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -201,49 +210,60 @@ export default function App() {
       </div>
 
       <div className="main">
-        <section className="panel">
-          <div className="panel-head">
-            <span className="title">Service topology</span>
-            <span>· {index.approaches.find((a) => a.code === focus)?.label}</span>
+        <section className="panel stage">
+          <div className="tabbar">
+            <div className="seg" role="tablist" aria-label="Main view">
+              <button role="tab" aria-selected={view === 'charts'} className={view === 'charts' ? 'on' : ''} onClick={() => setView('charts')} title="Players and sign-ons (t)">
+                Players &amp; sign-ons
+              </button>
+              <button role="tab" aria-selected={view === 'topo'} className={view === 'topo' ? 'on' : ''} onClick={() => setView('topo')} title="Service topology (t)">
+                Service topology
+              </button>
+            </div>
+            <span className="tab-sub">{index.approaches.find((a) => a.code === focus)?.label}{compare && view === 'charts' ? ' · comparing all approaches' : ''}</span>
             <span className="spacer" />
-            <span className="legend">
-              <span><i className="swatch" style={{ background: 'var(--good)', borderRadius: 99 }} />admitted</span>
-              <span><i className="swatch" style={{ background: 'var(--critical)', borderRadius: 99 }} />rejected, no capacity</span>
-              <span><i className="line dashed" style={{ borderColor: 'var(--ink-3)' }} />no traffic</span>
-            </span>
+            {view === 'topo' && (
+              <span className="legend">
+                <span><i className="swatch" style={{ background: 'var(--good)', borderRadius: 99 }} />admitted</span>
+                <span><i className="swatch" style={{ background: 'var(--critical)', borderRadius: 99 }} />rejected, no capacity</span>
+                <span><i className="line dashed" style={{ borderColor: 'var(--ink-3)' }} />no traffic</span>
+                <span className="faint">hover any card for details</span>
+              </span>
+            )}
           </div>
-          <div className="panel-body">
-            <Topology run={run} focus={focus} t={pb.t} tRef={pb.tRef} playingRef={pb.playingRef} speedRef={pb.speedRef} pps={index.config.players_per_server} />
-          </div>
-        </section>
-        <div className="right-col">
-          <section className="panel">
-            <PopulationChart scenario={scenario} runs={runs} focus={focus} compare={compare} t={pb.t} pps={index.config.players_per_server} />
-          </section>
-          <section className="panel">
-            <SignonChart run={run} t={pb.t} />
-          </section>
-        </div>
-      </div>
-
-      <div className="bottom">
-        <section className="panel">
-          <Scoreboard
-            index={index}
-            scenario={scenario}
-            runs={runs}
-            focus={focus}
-            compare={compare}
-            t={pb.t}
-            onFocus={(c) => {
-              setFocus(c)
-            }}
-          />
+          {view === 'topo' ? (
+            <div className="panel-body">
+              <Topology run={run} focus={focus} t={pb.t} tRef={pb.tRef} playingRef={pb.playingRef} speedRef={pb.speedRef} pps={index.config.players_per_server} />
+            </div>
+          ) : (
+            <div className="chart-stack">
+              <div className="sub">
+                <PopulationChart scenario={scenario} runs={runs} focus={focus} compare={compare} t={pb.t} pps={index.config.players_per_server} />
+              </div>
+              <div className="sub">
+                <SignonChart run={run} t={pb.t} />
+              </div>
+            </div>
+          )}
         </section>
         <section className="panel">
           <AdvisorPanel scenario={scenario} run={run} focus={focus} t={pb.t} onSeek={pb.seek} label={index.approaches.find((a) => a.code === focus)?.label ?? focus} />
         </section>
       </div>
+
+      <section className="panel scoreboard-strip">
+        <Scoreboard
+          index={index}
+          scenario={scenario}
+          runs={runs}
+          focus={focus}
+          compare={compare}
+          t={pb.t}
+          onFocus={(c) => {
+            setFocus(c)
+          }}
+        />
+      </section>
     </div>
     </ThemeContext.Provider>
   )

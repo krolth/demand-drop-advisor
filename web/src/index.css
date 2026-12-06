@@ -118,13 +118,11 @@ button { font: inherit; color: inherit; }
 .app {
   height: 100%;
   display: grid;
-  grid-template-rows: 54px auto auto minmax(0, 1fr) minmax(250px, 0.5fr);
+  grid-template-rows: 54px auto auto minmax(0, 1fr) auto;
   gap: 10px;
   padding: 10px 14px 14px;
 }
-.main { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
-.right-col { display: grid; grid-template-rows: minmax(0, 1.5fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
-.bottom { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 10px; min-height: 0; }
+.main { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(380px, 1fr); gap: 10px; min-height: 0; }
 
 .panel {
   background: linear-gradient(180deg, var(--panel-2), var(--panel));
@@ -342,3 +340,26 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px s
 .topo-tip ul { margin: 0; padding-left: 16px; display: flex; flex-direction: column; gap: 2px; }
 .topo-tip-now { border-top: 1px solid var(--border); padding-top: 6px; color: var(--ink); }
 .topo-tip-now span { display: block; font-size: 10px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--t-accent); margin-bottom: 1px; }
+
+/* ---------- tabbed stage ---------- */
+.tabbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px 6px; font-size: 11px; color: var(--ink-2); }
+.tabbar .seg button { font-size: 12.5px; font-weight: 600; padding: 6px 14px; }
+.tabbar .tab-sub { letter-spacing: 0.09em; text-transform: uppercase; }
+.tabbar .spacer { flex: 1; }
+.chart-stack { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr); }
+.chart-stack .sub { display: flex; flex-direction: column; min-height: 0; position: relative; }
+.chart-stack .sub + .sub { border-top: 1px solid var(--border); }
+.scoreboard-strip { max-height: 240px; }
+
+/* ---------- narrower screens: drop secondary labels so the top bar fits ---------- */
+.brand-name { white-space: nowrap; }
+@media (max-width: 1560px) {
+  .topbar { gap: 10px; }
+  .ctrl-label, .brand-sub, .clock-box .faint { display: none; }
+  .topbar .select { min-width: 0; max-width: 260px; }
+}
+@media (max-width: 1320px) {
+  .brand-name { display: none; }
+  .topbar .seg button { padding-left: 8px; padding-right: 8px; }
+  .main { grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); }
+}
