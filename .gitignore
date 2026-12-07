@@ -6,3 +6,5 @@ runs_fake/
 web/node_modules/
 web/dist/
 .venv/
+logs/
+runs_trials/

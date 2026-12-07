@@ -85,7 +85,13 @@ def main(argv: list[str] | None = None) -> int:
                 r = run_one(sc, code, i, a.fake, out, orc)
                 rows.append({k: r.get(k) for k in ("scenario_id", "approach", "run", "error")} | (r.get("score") or {}))
                 print(sc.id, r["approach"], "ERR" if r["error"] else f"regret@0.5={r['score']['regret_default']}")
-    (out / "scores.json").write_text(json.dumps({"fake": a.fake, "banner": BANNER if a.fake else None, "rows": rows}))
+    # merge with earlier invocations so the summary covers every run in the folder, not only this call
+    sf = out / "scores.json"
+    old = json.loads(sf.read_text()).get("rows", []) if sf.exists() else []
+    key = lambda r: (r.get("scenario_id"), r.get("approach"), r.get("run"))  # noqa: E731
+    new_keys = {key(r) for r in rows}
+    merged = [r for r in old if key(r) not in new_keys] + rows
+    sf.write_text(json.dumps({"fake": a.fake, "banner": BANNER if a.fake else None, "rows": merged}))
     return 1 if any(r.get("error") for r in rows) else 0
 
 

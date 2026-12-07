@@ -2,6 +2,7 @@
 
   LLM_PROVIDER   openai (default) | anthropic | ollama (local models; needs a tool-calling model)
   LLM_MODEL      REQUIRED model name for the agents (no default on purpose: model names change, check your provider)
+  LLM_REASONING  optional on|off (ollama): switch a thinking model's reasoning; unset = model default
   LLM_TEMPERATURE optional float; omit it to use the provider default (some models reject a temperature)
   JUDGE_MODEL    model for the LLM-as-judge; use a DIFFERENT model than LLM_MODEL when you can
   JUDGE_PROVIDER optional; defaults to LLM_PROVIDER
@@ -26,6 +27,10 @@ def _build(provider: str, model: str, temperature: float | None) -> BaseChatMode
     if provider == "ollama":
         from langchain_ollama import ChatOllama
         # base_url defaults to http://localhost:11434; set OLLAMA_BASE_URL if the model runs on another machine
+        # LLM_REASONING=on|off switches a thinking model's reasoning; unset = the model's default
+        r = os.getenv("LLM_REASONING", "").strip().lower()
+        if r in ("on", "off"):
+            kwargs["reasoning"] = r == "on"
         return ChatOllama(model=model, base_url=os.getenv("OLLAMA_BASE_URL") or None, **kwargs)
     raise ValueError(f"unknown provider {provider!r} (use openai, anthropic or ollama)")
 
@@ -52,4 +57,5 @@ def get_judge_llm() -> BaseChatModel:
 
 def describe() -> dict:
     return {"provider": os.getenv("LLM_PROVIDER", "openai"), "model": os.getenv("LLM_MODEL", ""),
-            "judge_model": os.getenv("JUDGE_MODEL", ""), "embeddings": os.getenv("EMBEDDINGS", "local")}
+            "judge_model": os.getenv("JUDGE_MODEL", ""), "embeddings": os.getenv("EMBEDDINGS", "local"),
+            "reasoning": os.getenv("LLM_REASONING", "") or "default"}

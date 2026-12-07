@@ -3,7 +3,9 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import threading
+import time
 from typing import Annotated, TypedDict
 
 from langchain_core.callbacks import BaseCallbackHandler
@@ -54,11 +56,21 @@ class State(TypedDict):
     steps: int
 
 
-def build_graph(llm, tools, max_steps: int):
+PROVIDER_RETRIES = 2  # Ollama's tool-call parser intermittently rejects a well-meant call (seen with qwen3.8); retry the step
+
+
+def build_graph(llm, tools, max_steps: int, retries: list | None = None):
     bound = llm.bind_tools(tools)
 
     def agent(state: State, config) -> dict:  # noqa: ANN001
-        return {"messages": [bound.invoke(state["messages"], config)], "steps": state["steps"] + 1}
+        for attempt in range(PROVIDER_RETRIES + 1):
+            try:
+                return {"messages": [bound.invoke(state["messages"], config)], "steps": state["steps"] + 1}
+            except Exception as exc:  # noqa: BLE001
+                if type(exc).__name__ != "ResponseError" or attempt == PROVIDER_RETRIES:
+                    raise
+                if retries is not None:
+                    retries.append(f"step {state['steps'] + 1}: {str(exc)[:160]}")
 
     def route(state: State) -> str:
         last = state["messages"][-1]
@@ -123,7 +135,9 @@ class AgentAdvisor:
 
     def decide(self, snapshot: Snapshot, tools) -> Decision:  # noqa: ANN001
         tracker = UsageTracker()
-        graph = build_graph(self.llm, make_tools(tools, self.retriever), self.max_steps)
+        t0 = time.time()
+        retries: list[str] = []
+        graph = build_graph(self.llm, make_tools(tools, self.retriever), self.max_steps, retries)
         out = graph.invoke({"messages": [SystemMessage(content=SYSTEM), HumanMessage(content=snapshot.as_text())], "steps": 0},
                            {"callbacks": [tracker], "recursion_limit": 2 * self.max_steps + 6})
         msgs = out["messages"]
@@ -141,5 +155,8 @@ class AgentAdvisor:
             raise RuntimeError(f"no valid decision: {err}")
         cited_unseen = [i for i in decision.evidence_ids if i not in seen]
         self.last_meta = {"usage": tracker.as_dict(), "steps": out["steps"], "tools_called": [tc["name"] for m in msgs
-                          for tc in (getattr(m, "tool_calls", None) or [])], "seen_ids": seen, "cited_unseen": cited_unseen}
+                          for tc in (getattr(m, "tool_calls", None) or [])], "seen_ids": seen, "cited_unseen": cited_unseen,
+                          "wall_s": round(time.time() - t0, 1), "provider_retries": retries}
+        print(f"  C {snapshot.clock} {decision.action.value} {decision.target_fleet_fraction} cause={decision.suspected_cause.value} "
+              f"steps={out['steps']} {self.last_meta['wall_s']}s retries={len(retries)}", file=sys.stderr, flush=True)
         return decision

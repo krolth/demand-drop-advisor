@@ -3,7 +3,7 @@ import type { ApproachCode, Change, IndexData, RunData, ScenarioData } from './t
 const BASE = `${import.meta.env.BASE_URL}data`
 
 async function getJson<T>(path: string): Promise<T> {
-  const res = await fetch(`${BASE}/${path}`)
+  const res = await fetch(`${BASE}/${path}`, { cache: "no-cache" }) // revalidate: data changes after every export
   if (!res.ok) throw new Error(`${path}: HTTP ${res.status}`)
   return (await res.json()) as T
 }
