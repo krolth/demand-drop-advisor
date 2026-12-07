@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { decisionAt, incidentAt } from '../data'
 import { ACTION_LABEL, CAUSE_LABEL, TOOL_LABEL, int, pct } from '../format'
 import type { ApproachCode, IndexData, RunData, ScenarioData } from '../types'
+import { decisionAt as decAt } from '../data'
 import ApproachGuide from './ApproachGuide'
 
-export default function AdvisorPanel(props: { index: IndexData; scenario: ScenarioData; run: RunData; focus: ApproachCode; compare: boolean; onFocus: (c: ApproachCode) => void; t: number; onSeek: (t: number) => void; label: string }) {
+export default function AdvisorPanel(props: { index: IndexData; scenario: ScenarioData; run: RunData; runs: Partial<Record<ApproachCode, RunData>>; focus: ApproachCode; compare: boolean; onFocus: (c: ApproachCode) => void; t: number; onSeek: (t: number) => void; label: string }) {
   const { scenario, run, focus, t, onSeek } = props
   const [reveal, setReveal] = useState(false)
   const [pane, setPane] = useState<'decision' | 'guide'>('decision')
@@ -34,7 +35,9 @@ export default function AdvisorPanel(props: { index: IndexData; scenario: Scenar
         {inc ? <span className="chip live">drop detected {inc.clock0} · {t - inc.t0} min</span> : <span className="chip">no drop in progress</span>}
       </div>
       <div className="adv">
-        {showGuide || !d ? (
+        {props.compare && d && !showGuide ? (
+          <CompareDecisions index={props.index} runs={props.runs} t={t} onFocus={props.onFocus} />
+        ) : showGuide || !d ? (
           <ApproachGuide index={props.index} focus={focus} compare={props.compare} onFocus={props.onFocus} firstCall={run.decisions.length ? run.decisions[0].clock : null} />
         ) : (
           <>
@@ -87,7 +90,7 @@ export default function AdvisorPanel(props: { index: IndexData; scenario: Scenar
             )}
           </>
         )}
-        {run.decisions.length > 0 && (
+        {!props.compare && run.decisions.length > 0 && (
           <div>
             <div className="sub-h">Decisions in this run</div>
             <div className="history">
@@ -113,5 +116,38 @@ export default function AdvisorPanel(props: { index: IndexData; scenario: Scenar
         </div>
       </div>
     </>
+  )
+}
+
+const AP_COLOR: Record<ApproachCode, string> = { A: 'var(--ap-A)', B: 'var(--ap-B)', C: 'var(--ap-C)', H: 'var(--ap-H)' }
+
+/** Compare mode during a drop: each approach's latest decision, one row each. Clicking a row selects that approach. */
+function CompareDecisions(props: { index: IndexData; runs: Partial<Record<ApproachCode, RunData>>; t: number; onFocus: (c: ApproachCode) => void }) {
+  return (
+    <div className="cmp-dec">
+      <div className="muted" style={{ fontSize: 12.5 }}>Latest decision of each approach. Click one to see its reasoning.</div>
+      {props.index.approaches.map((a) => {
+        const r = props.runs[a.code]
+        const dd = r ? decAt(r, props.t) : null
+        const rec = dd?.rec
+        return (
+          <button key={a.code} className="cmp-row" style={{ borderLeftColor: AP_COLOR[a.code] }} onClick={() => props.onFocus(a.code)} disabled={!r}>
+            <span className="cmp-name"><span className="swatch" style={{ background: AP_COLOR[a.code] }} />{a.code} · {a.label}</span>
+            {rec ? (
+              <>
+                <span className={`action-pill sm ${dd!.active ? rec.decision.action : 'idle'}`}>
+                  {ACTION_LABEL[rec.decision.action]}
+                  {rec.decision.action === 'scale_down_partial' && ` to ${pct(rec.decision.target_fleet_fraction)}`}
+                </span>
+                <span className="mono faint">{rec.clock}</span>
+                {a.code === 'C' && <span className="chip">cause <b>{CAUSE_LABEL[rec.decision.suspected_cause] ?? rec.decision.suspected_cause}</b></span>}
+              </>
+            ) : (
+              <span className="faint">no decision yet</span>
+            )}
+          </button>
+        )
+      })}
+    </div>
   )
 }

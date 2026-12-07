@@ -81,7 +81,7 @@ export default function Scoreboard(props: {
             </thead>
             <tbody>
               {rows.map((r) => (
-                <tr key={r.code} className={r.code === focus ? 'focus' : ''} onClick={() => props.onFocus(r.code)}>
+                <tr key={r.code} className={r.code === focus && !props.compare ? 'focus' : ''} onClick={() => props.onFocus(r.code)}>
                   {nameCell(r)}
                   <td>
                     <span className="bar-cell mono">
@@ -114,7 +114,7 @@ export default function Scoreboard(props: {
               </thead>
               <tbody>
                 {rows.map((r) => (
-                  <tr key={r.code} className={r.code === focus ? 'focus' : ''} onClick={() => props.onFocus(r.code)}>
+                  <tr key={r.code} className={r.code === focus && !props.compare ? 'focus' : ''} onClick={() => props.onFocus(r.code)}>
                     {nameCell(r)}
                     {regretCell(r, true)}
                     <td>{r.code === 'C' ? (r.fake || r.cause == null ? <span className="faint">—</span> : r.cause ? <span className="verdict-ok">✓ yes</span> : <span className="verdict-bad">✗ no</span>) : <span className="faint">n/a</span>}</td>

@@ -135,6 +135,11 @@ export default function App() {
   const fakeCodes = useMemo(() => (scenMeta?.approaches ?? []).filter((a) => a.fake).map((a) => a.code), [scenMeta])
   const showFakeBanner = run?.fake || (compare && fakeCodes.length > 0)
   const cModels = scenMeta?.approaches.find((a) => a.code === 'C')?.models ?? []
+  // picking an approach anywhere (top bar, legend, card, scoreboard row) selects it and leaves compare
+  const choose = (code: ApproachCode) => {
+    setFocus(code)
+    setCompare(false)
+  }
   const apLabel = (code: ApproachCode) => (index?.approaches.find((a) => a.code === code)?.label ?? code) + (code === 'C' && cPick ? ` · ${cPick.model.label}` : '')
 
   if (error) return <div className="loading">Could not load replay data: {error}. Run <code>python -m server.export_web</code>.</div>
@@ -178,17 +183,17 @@ export default function App() {
               return (
                 <button
                   key={a.code}
-                  className={focus === a.code ? 'on' : ''}
+                  className={focus === a.code && !compare ? 'on' : ''}
                   disabled={!avail}
                   title={a.label + (avail?.fake ? ' (fake model, dev data)' : '')}
-                  onClick={() => setFocus(a.code)}
+                  onClick={() => choose(a.code)}
                 >
                   <span className="swatch" style={{ background: `var(--ap-${a.code})` }} />
                   {a.code} {AP_SHORT[a.code]}
                 </button>
               )
             })}
-            <button className={compare ? 'on' : ''} onClick={() => setCompare((c) => !c)} title="Explain all four approaches side by side (c)">
+            <button className={compare ? 'on' : ''} onClick={() => setCompare((c) => !c)} title="All four approaches side by side, none selected (c)">
               ⇆ Compare
             </button>
           </div>
@@ -284,7 +289,7 @@ export default function App() {
                 Service topology
               </button>
             </div>
-            {view !== 'topo' && <span className="tab-sub">{view === 'charts' ? 'click an approach to highlight it' : apLabel(focus)}</span>}
+            {view !== 'topo' && <span className="tab-sub">{view === 'charts' ? (compare ? 'all approaches · click one to highlight it' : 'click an approach to highlight it') : apLabel(focus)}</span>}
             <span className="spacer" />
             {view === 'topo' && (
               <span className="legend">
@@ -302,7 +307,7 @@ export default function App() {
           ) : (
             <div className="chart-stack">
               <div className="sub">
-                <PopulationChart scenario={scenario} runs={runs} focus={focus} breakdown={view === 'plat'} onFocus={setFocus} t={pb.t} pps={index.config.players_per_server} />
+                <PopulationChart scenario={scenario} runs={runs} focus={focus} breakdown={view === 'plat'} compare={compare} onFocus={choose} t={pb.t} pps={index.config.players_per_server} />
               </div>
               <div className="sub">
                 <SignonChart run={run} t={pb.t} />
@@ -311,7 +316,7 @@ export default function App() {
           )}
         </section>
         <section className="panel">
-          <AdvisorPanel index={index} scenario={scenario} run={run} focus={focus} compare={compare} onFocus={setFocus} t={pb.t} onSeek={pb.seek} label={apLabel(focus)} />
+          <AdvisorPanel index={index} scenario={scenario} run={run} runs={runs} focus={focus} compare={compare} onFocus={choose} t={pb.t} onSeek={pb.seek} label={apLabel(focus)} />
         </section>
       </div>
 
@@ -324,9 +329,7 @@ export default function App() {
           compare={compare}
           cPick={cPick}
           t={pb.t}
-          onFocus={(c) => {
-            setFocus(c)
-          }}
+          onFocus={choose}
         />
       </section>
     </div>

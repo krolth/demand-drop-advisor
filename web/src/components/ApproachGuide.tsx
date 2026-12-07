@@ -29,7 +29,7 @@ function guide(code: ApproachCode, spinUp: number) {
       }
     case 'H':
       return {
-        does: 'Keeps every server it had when the drop started, until players recover. A reference, not a real policy.',
+        does: 'Keeps every server it had when the drop started, until players recover (back above 90% of the pre-drop level) or for at most 120 minutes. A reference, not a real policy.',
         good: 'Players come back: provider outages, our own faults.',
         risk: 'Pays for idle servers when players really left.',
       }
@@ -52,7 +52,7 @@ export default function ApproachGuide(props: { index: IndexData; focus: Approach
           const a = index.approaches.find((x) => x.code === code)
           const g = guide(code, spinUp)
           return (
-            <div key={code} className={`guide-card ${code === focus ? 'focus' : ''} ${compare ? 'clickable' : ''}`} style={{ borderLeftColor: AP_COL[code] }}
+            <div key={code} className={`guide-card ${code === focus && !compare ? 'focus' : ''} ${compare ? 'clickable' : ''}`} style={{ borderLeftColor: AP_COL[code] }}
               onClick={compare ? () => props.onFocus(code) : undefined} title={compare ? 'Highlight this approach on the chart' : undefined}>
               <div className="guide-name">
                 <span className="swatch" style={{ background: AP_COL[code] }} />

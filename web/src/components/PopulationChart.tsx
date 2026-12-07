@@ -11,11 +11,13 @@ export default function PopulationChart(props: {
   focus: ApproachCode
   /** true: stacked players per platform with the focused approach's capacity; false: players plus every approach's capacity */
   breakdown: boolean
+  /** all four approaches at equal weight, none highlighted */
+  compare?: boolean
   onFocus?: (c: ApproachCode) => void
   t: number
   pps: number
 }) {
-  const { scenario, runs, focus, breakdown, t, pps } = props
+  const { scenario, runs, focus, breakdown, compare = false, t, pps } = props
   const { el, chart } = useEChart()
   const P = usePalette()
   const PCOL = P.platform
@@ -78,10 +80,10 @@ export default function PopulationChart(props: {
         })
         // the selected approach pops; the others stay visible but faded, like a Grafana series highlight
         codes.forEach((code) => {
-          const on = code === focus
+          const on = !compare && code === focus
           series.push({
             name: `Capacity ${AP_NAME[code]}`, type: 'line', step: 'end', symbol: 'none', data: xs(runs[code]!.series.active, (v) => v * pps),
-            lineStyle: { width: on ? 3 : 1.5, opacity: on ? 1 : 0.35, color: APCOL[code], type: code === 'H' ? 'dashed' : 'solid' },
+            lineStyle: { width: on ? 3 : compare ? 2 : 1.5, opacity: on || compare ? 1 : 0.35, color: APCOL[code], type: code === 'H' ? 'dashed' : 'solid' },
             itemStyle: { color: APCOL[code] }, z: on ? 6 : 4,
           })
         })
@@ -138,7 +140,7 @@ export default function PopulationChart(props: {
         pending.current = null
       }
     }
-  }, [t, run, runs, breakdown, focus, scenario, static_, chart, pps, codes, P, PCOL, APCOL])
+  }, [t, run, runs, breakdown, compare, focus, scenario, static_, chart, pps, codes, P, PCOL, APCOL])
 
   return (
     <>
@@ -155,10 +157,10 @@ export default function PopulationChart(props: {
             </>
           ) : (
             <>
-              <span title={`Players online under ${AP_NAME[focus]}`}><i className="swatch" style={{ background: 'var(--ink-3)', opacity: 0.4 }} />players</span>
+              <span title={`Players online under ${AP_NAME[focus]}`}><i className="swatch" style={{ background: 'var(--ink-3)', opacity: 0.4 }} />players{compare && <span className="faint">&nbsp;({focus})</span>}</span>
               <span className="faint">servers:</span>
               {codes.map((c) => (
-                <button key={c} className={`legend-btn ${c === focus ? 'on' : ''}`} onClick={() => props.onFocus?.(c)} title={`Highlight ${AP_NAME[c]}: server capacity, players and decisions`}>
+                <button key={c} className={`legend-btn ${c === focus && !compare ? 'on' : compare ? 'all' : ''}`} onClick={() => props.onFocus?.(c)} title={`Highlight ${AP_NAME[c]}: server capacity, players and decisions`}>
                   <i className={`line ${c === 'H' ? 'dashed' : ''}`} style={{ borderColor: APCOL[c] }} />{c}<span className="ap-long">{AP_NAME[c].slice(1)}</span>
                 </button>
               ))}
