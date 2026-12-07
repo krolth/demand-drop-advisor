@@ -59,7 +59,8 @@
      "code": "C",
      "runs": [
       0,
-      1
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -75,9 +76,13 @@
         {
          "run": 1,
          "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
         }
        ],
-       "median_run": 0,
+       "median_run": 1,
        "mean_regret": 0.0
       },
       {
@@ -135,7 +140,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -147,10 +154,18 @@
         {
          "run": 0,
          "regret": 21.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
         }
        ],
-       "median_run": 0,
-       "mean_regret": 21.0
+       "median_run": 2,
+       "mean_regret": 7.0
       },
       {
        "key": "gpt",
@@ -207,7 +222,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -219,10 +236,18 @@
         {
          "run": 0,
          "regret": 1922.4
+        },
+        {
+         "run": 1,
+         "regret": 1922.4
+        },
+        {
+         "run": 2,
+         "regret": -242.7
         }
        ],
        "median_run": 0,
-       "mean_regret": 1922.4
+       "mean_regret": 1200.7
       },
       {
        "key": "gpt",
@@ -279,7 +304,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -291,10 +318,18 @@
         {
          "run": 0,
          "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 1190.0
+        },
+        {
+         "run": 2,
+         "regret": 340.0
         }
        ],
-       "median_run": 0,
-       "mean_regret": 0.0
+       "median_run": 2,
+       "mean_regret": 510.0
       },
       {
        "key": "gpt",
@@ -351,7 +386,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -363,10 +400,18 @@
         {
          "run": 0,
          "regret": 19779.8
+        },
+        {
+         "run": 1,
+         "regret": 19779.8
+        },
+        {
+         "run": 2,
+         "regret": 16719.8
         }
        ],
        "median_run": 0,
-       "mean_regret": 19779.8
+       "mean_regret": 18759.8
       },
       {
        "key": "gpt",
@@ -423,7 +468,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -435,9 +482,17 @@
         {
          "run": 0,
          "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
         }
        ],
-       "median_run": 0,
+       "median_run": 1,
        "mean_regret": 0.0
       },
       {
@@ -495,7 +550,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -507,10 +564,18 @@
         {
          "run": 0,
          "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 683.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
         }
        ],
-       "median_run": 0,
-       "mean_regret": 0.0
+       "median_run": 2,
+       "mean_regret": 227.7
       },
       {
        "key": "gpt",
@@ -567,7 +632,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -579,10 +646,18 @@
         {
          "run": 0,
          "regret": 330.0
+        },
+        {
+         "run": 1,
+         "regret": 170.0
+        },
+        {
+         "run": 2,
+         "regret": 510.0
         }
        ],
        "median_run": 0,
-       "mean_regret": 330.0
+       "mean_regret": 336.7
       },
       {
        "key": "gpt",
@@ -639,7 +714,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -651,10 +728,18 @@
         {
          "run": 0,
          "regret": 16.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 7.0
         }
        ],
-       "median_run": 0,
-       "mean_regret": 16.0
+       "median_run": 2,
+       "mean_regret": 7.7
       },
       {
        "key": "gpt",
@@ -711,7 +796,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -723,9 +810,17 @@
         {
          "run": 0,
          "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
         }
        ],
-       "median_run": 0,
+       "median_run": 1,
        "mean_regret": 0.0
       },
       {
@@ -783,7 +878,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -795,10 +892,18 @@
         {
          "run": 0,
          "regret": 2727.0
+        },
+        {
+         "run": 1,
+         "regret": 3005.7
+        },
+        {
+         "run": 2,
+         "regret": 3350.7
         }
        ],
-       "median_run": 0,
-       "mean_regret": 2727.0
+       "median_run": 1,
+       "mean_regret": 3027.8
       },
       {
        "key": "gpt",
@@ -855,7 +960,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -867,10 +974,18 @@
         {
          "run": 0,
          "regret": 71.0
+        },
+        {
+         "run": 1,
+         "regret": 1.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
         }
        ],
-       "median_run": 0,
-       "mean_regret": 71.0
+       "median_run": 1,
+       "mean_regret": 24.0
       },
       {
        "key": "gpt",
@@ -927,7 +1042,9 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
      "fake": false,
      "models": [
@@ -939,10 +1056,18 @@
         {
          "run": 0,
          "regret": 109860.8
+        },
+        {
+         "run": 1,
+         "regret": 723081.6
+        },
+        {
+         "run": 2,
+         "regret": 73790.0
         }
        ],
        "median_run": 0,
-       "mean_regret": 109860.8
+       "mean_regret": 302244.1
       },
       {
        "key": "gpt",
