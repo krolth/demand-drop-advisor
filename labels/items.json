@@ -3021,5 +3021,3068 @@
    ],
    "retrieved": []
   }
+ },
+ {
+  "id": "qwen:S09:2:1142",
+  "which": "first",
+  "clock": "19:02",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.0,
+   "suspected_cause": "demand_shift",
+   "evidence_ids": [
+    "H:006",
+    "H:030",
+    "N:08"
+   ],
+   "confidence": "high",
+   "rationale": "Uniform ~31% drop across all three platforms with no upstream outage, no service errors, and zero failed sign-ons points to a post-patch demand shift rather than a recoverable incident. Two directly analogous past drops (H:006, H:030) with a patch on the calendar and all-platform demand shift both had scale_down_full as the best-hindsight policy with zero unserved player-minutes. Ops note N:08 confirms post-patch populations settle lower and do not return the same day. Safe to release capacity to current need."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 19:02 (0 min since the drop was detected)\nconcurrent players now 20174 vs 23756 before the drop (15% lower)\nplayers by platform (30 min ago / peak since / now): console_a 9,464 / 9,464 / 8,000; console_b 8,372 / 8,372 / 7,076; pc 5,911 / 5,911 / 5,003\nfleet: 275 active, 0 starting, 3 draining; capacity 27500 players; 275 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 158,
+    "ok": 158,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11668,
+     "observed": 8000
+    },
+    "console_b": {
+     "expected": 10209,
+     "observed": 7076
+    },
+    "pc": {
+     "expected": 7292,
+     "observed": 5003
+    }
+   },
+   "calendar": [
+    {
+     "clock": "18:00",
+     "kind": "patch",
+     "text": "Patch 4.2 released"
+    }
+   ],
+   "population_last_hour": [
+    {
+     "clock": "18:02",
+     "console_a": 10792,
+     "console_b": 9451,
+     "pc": 6731
+    },
+    {
+     "clock": "18:12",
+     "console_a": 10416,
+     "console_b": 9091,
+     "pc": 6503
+    },
+    {
+     "clock": "18:22",
+     "console_a": 9938,
+     "console_b": 8682,
+     "pc": 6197
+    },
+    {
+     "clock": "18:32",
+     "console_a": 9448,
+     "console_b": 8283,
+     "pc": 5899
+    },
+    {
+     "clock": "18:42",
+     "console_a": 8951,
+     "console_b": 7852,
+     "pc": 5604
+    },
+    {
+     "clock": "18:52",
+     "console_a": 8461,
+     "console_b": 7425,
+     "pc": 5293
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:004",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+    },
+    {
+     "id": "H:005",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17224 server-minutes."
+    },
+    {
+     "id": "H:006",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 11352 server-minutes."
+    },
+    {
+     "id": "H:030",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10480 server-minutes."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:05",
+     "text": "N05 Planned maintenance\nAnnounced maintenance empties servers on purpose. Players do not return until it ends, usually well after the window. Release servers once the window starts; the calendar lists the window."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S11:1:1201",
+  "which": "first",
+  "clock": "20:01",
+  "decision": {
+   "action": "scale_down_partial",
+   "target_fleet_fraction": 0.9,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "N:01",
+    "N:09",
+    "H:017",
+    "H:032"
+   ],
+   "confidence": "medium",
+   "rationale": "Both console platforms (console_a and console_b) dropped to exactly 0 simultaneously while PC remained stable at 7,304 \u2014 a pattern consistent with a shared provider or network outage disconnecting all console players at once, not natural churn. Upstream status reports 'ok' for all platforms, but the status page can lag behind a real incident by 1\u20133 minutes, so a provider outage cannot be ruled out. Our own services (signon, auth, allocator) are healthy, ruling out an internal fault (N:03). No calendar events or maintenance are scheduled. Similar past drops on console platforms with provider outages (H:017, H:032) showed that partial scale-down at 0.7\u20130.8 was the best policy in hindsight, because a full release left tens of thousands of unserved player-minutes when players rebounded. N:01 explicitly warns that servers released during a provider outage cause failed sign-ons on recovery. N:09 recommends shedding capacity in part and monitoring when the cause is unexplained. At a 0.9 keep-fraction, the fleet retains ~307 servers (capacity ~30,700), which exceeds the pre-drop peak of 29,254 and can absorb a full console rebound without failed sign-ons, while still releasing ~35 idle servers to reduce cost. Reassess on the next 2\u20133 minute cycle: if upstream status flips to 'outage' or console players begin returning, hold at 0.9; if consoles remain at 0 for >5 minutes with no status change and sign-on attempts show zero console traffic, the cause may be a permanent routing or CDN issue rather than a temporary outage, and further scale-down can be considered."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_signon_breakdown",
+   "get_forecast",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_upstream_status"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:01 (0 min since the drop was detected)\nconcurrent players now 21950 vs 29254 before the drop (25% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,647 / 11,724 / 0; console_b 10,100 / 10,269 / 0; pc 7,220 / 7,331 / 7,304\nfleet: 341 active, 1 starting, 0 draining; capacity 34100 players; 342 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 54,
+    "ok": 54,
+    "failed_no_capacity": 0,
+    "failed_upstream": 7381,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11964,
+     "observed": 0
+    },
+    "console_b": {
+     "expected": 10468,
+     "observed": 0
+    },
+    "pc": {
+     "expected": 7477,
+     "observed": 7304
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "19:01",
+     "console_a": 11454,
+     "console_b": 9910,
+     "pc": 7076
+    },
+    {
+     "clock": "19:11",
+     "console_a": 11529,
+     "console_b": 9976,
+     "pc": 7126
+    },
+    {
+     "clock": "19:21",
+     "console_a": 11576,
+     "console_b": 10017,
+     "pc": 7157
+    },
+    {
+     "clock": "19:31",
+     "console_a": 11642,
+     "console_b": 10074,
+     "pc": 7195
+    },
+    {
+     "clock": "19:41",
+     "console_a": 11589,
+     "console_b": 10200,
+     "pc": 7283
+    },
+    {
+     "clock": "19:51",
+     "console_a": 11588,
+     "console_b": 10253,
+     "pc": 7324
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:017",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 36707 unserved player-minutes and saved 3456 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:032",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.7; releasing everything would have left 32170 unserved player-minutes and saved 15887 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:09",
+     "text": "N09 Unexplained drop\nWith no provider status change, no service errors and no calendar entry, a drop is unexplained. Shed capacity in part and watch the next two cycles; it may be an outage the status page has not caught up with."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S12:1:1277",
+  "which": "first",
+  "clock": "21:17",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.73,
+   "suspected_cause": "unknown",
+   "evidence_ids": [
+    "H:007",
+    "H:015",
+    "H:023",
+    "N:08"
+   ],
+   "confidence": "medium",
+   "rationale": "Smooth, uniform ~18% decline across all three platforms starting at 21:02 with no provider outage, no internal service fault, no 503s, and no calendar event. Three nearly identical past all-platform drops (H:007, H:015, H:023) all had scale_down_full as the best hindsight policy with zero unserved player-minutes. The pattern is consistent with a settling evening wind-down (N:08) rather than a transient outage rebound (N:01). No evidence supports holding the fleet."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 21:17 (0 min since the drop was detected)\nconcurrent players now 24785 vs 29333 before the drop (16% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,698 / 11,798 / 9,866; console_b 10,242 / 10,296 / 8,540; pc 7,316 / 7,355 / 6,102\nfleet: 343 active, 0 starting, 0 draining; capacity 34300 players; 343 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 0,
+    "ok": 0,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11904,
+     "observed": 9866
+    },
+    "console_b": {
+     "expected": 10416,
+     "observed": 8540
+    },
+    "pc": {
+     "expected": 7440,
+     "observed": 6102
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "20:17",
+     "console_a": 11693,
+     "console_b": 10287,
+     "pc": 7348
+    },
+    {
+     "clock": "20:27",
+     "console_a": 11700,
+     "console_b": 10293,
+     "pc": 7353
+    },
+    {
+     "clock": "20:37",
+     "console_a": 11708,
+     "console_b": 10301,
+     "pc": 7358
+    },
+    {
+     "clock": "20:47",
+     "console_a": 11703,
+     "console_b": 10296,
+     "pc": 7355
+    },
+    {
+     "clock": "20:57",
+     "console_a": 11685,
+     "console_b": 10280,
+     "pc": 7344
+    },
+    {
+     "clock": "21:07",
+     "console_a": 10910,
+     "console_b": 9444,
+     "pc": 6748
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:028",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22174 server-minutes."
+    },
+    {
+     "id": "H:029",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22193 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S10:1:1336",
+  "which": "first",
+  "clock": "22:16",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.0,
+   "suspected_cause": "platform_fault",
+   "evidence_ids": [
+    "H:005",
+    "H:026",
+    "N:05"
+   ],
+   "confidence": "medium",
+   "rationale": "Population dropped uniformly across all three platforms (~15%) starting at 22:01, coinciding with the start of a calendar entry. No upstream provider is faulted, and our signon/auth/allocator all report ok. The shape (all platforms, no single-platform spike, no 503s, no capacity rejections) is consistent with a normal end-of-evening decay or a calendar-driven event rather than a fault. Because no provider outage is confirmed and no error signals are present, the safe and cost-efficient move is to release the surplus capacity and re-acquire if a rebound appears. H:026 cautions against full release when a platform fault is in play, but the current telemetry does not show one, so partial hold is not warranted at this point. Revisit within 30 minutes if signon failures or a provider status change."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_signon_breakdown",
+   "get_recent_population"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 22:16 (0 min since the drop was detected)\nconcurrent players now 24361 vs 28790 before the drop (15% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,489 / 11,536 / 9,610; console_b 10,113 / 10,113 / 8,487; pc 7,176 / 7,212 / 5,993\nfleet: 336 active, 0 starting, 0 draining; capacity 33600 players; 336 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 0,
+    "ok": 0,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11521,
+     "observed": 9610
+    },
+    "console_b": {
+     "expected": 10081,
+     "observed": 8487
+    },
+    "pc": {
+     "expected": 7201,
+     "observed": 5993
+    }
+   },
+   "calendar": [
+    {
+     "clock": "22:00",
+     "kind": "maintenance",
+     "text": "Planned maintenance from 22:00"
+    }
+   ],
+   "population_last_hour": [
+    {
+     "clock": "21:16",
+     "console_a": 11650,
+     "console_b": 10186,
+     "pc": 7270
+    },
+    {
+     "clock": "21:26",
+     "console_a": 11596,
+     "console_b": 10161,
+     "pc": 7236
+    },
+    {
+     "clock": "21:36",
+     "console_a": 11555,
+     "console_b": 10119,
+     "pc": 7211
+    },
+    {
+     "clock": "21:46",
+     "console_a": 11536,
+     "console_b": 10085,
+     "pc": 7200
+    },
+    {
+     "clock": "21:56",
+     "console_a": 11472,
+     "console_b": 10035,
+     "pc": 7159
+    },
+    {
+     "clock": "22:06",
+     "console_a": 10627,
+     "console_b": 9384,
+     "pc": 6627
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:004",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+    },
+    {
+     "id": "H:005",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17224 server-minutes."
+    },
+    {
+     "id": "H:006",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 11352 server-minutes."
+    },
+    {
+     "id": "H:013",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22005 server-minutes."
+    },
+    {
+     "id": "H:026",
+     "text": "platform fault on console_b; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 25726 unserved player-minutes and saved 3993 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:05",
+     "text": "N05 Planned maintenance\nAnnounced maintenance empties servers on purpose. Players do not return until it ends, usually well after the window. Release servers once the window starts; the calendar lists the window."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S11:1:1291",
+  "which": "last",
+  "clock": "21:31",
+  "decision": {
+   "action": "scale_down_partial",
+   "target_fleet_fraction": 0.8,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "N:01",
+    "N:09",
+    "H:000",
+    "H:016"
+   ],
+   "confidence": "medium",
+   "rationale": "Both console platforms dropped to zero while PC held steady, then began recovering together, matching the documented simultaneous console provider-outage pattern. Upstream is now reported OK, but console populations are still below forecast and may still be rebounding. Releasing everything could cause sign-on failures; holding full capacity is costly. Keep 80% of the fleet through the early recovery window."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_recent_population",
+   "get_forecast",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 21:31 (90 min since the drop was detected)\nconcurrent players now 26471 vs 29254 before the drop (10% lower)\nplayers by platform (30 min ago / peak since / now): console_a 2,868 / 10,244 / 10,244; console_b 2,474 / 9,042 / 9,042; pc 7,291 / 7,330 / 7,287\nfleet: 300 active, 8 starting, 0 draining; capacity 30000 players; 342 servers when the drop was detected\nprevious decision: scale_down_partial (fraction 0.8; suspected cause then: provider_outage)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 434,
+    "ok": 434,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11839,
+     "observed": 10244
+    },
+    "console_b": {
+     "expected": 10360,
+     "observed": 9042
+    },
+    "pc": {
+     "expected": 7400,
+     "observed": 7287
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "20:31",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 7305
+    },
+    {
+     "clock": "20:41",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 7289
+    },
+    {
+     "clock": "20:51",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 7287
+    },
+    {
+     "clock": "21:01",
+     "console_a": 4760,
+     "console_b": 4102,
+     "pc": 7267
+    },
+    {
+     "clock": "21:11",
+     "console_a": 9156,
+     "console_b": 7921,
+     "pc": 7253
+    },
+    {
+     "clock": "21:21",
+     "console_a": 9807,
+     "console_b": 8632,
+     "pc": 7287
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:016",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:09",
+     "text": "N09 Unexplained drop\nWith no provider status change, no service errors and no calendar entry, a drop is unexplained. Shed capacity in part and watch the next two cycles; it may be an outage the status page has not caught up with."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S08:0:1142",
+  "which": "first",
+  "clock": "19:02",
+  "decision": {
+   "action": "scale_down_partial",
+   "target_fleet_fraction": 0.9,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "H:000",
+    "H:016",
+    "H:001",
+    "H:008",
+    "N:01"
+   ],
+   "confidence": "high",
+   "rationale": "Upstream console_b is in outage; our services healthy; no maintenance on calendar. Historical analogs (H:000, H:016, H:001, H:008) all indicate partial_0.8\u20130.9 is best. N:01 warns players return within ~10 min of recovery, so keep 90% of fleet (\u2248299 of 332) to absorb the rebound."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_calendar",
+   "get_recent_population",
+   "get_forecast"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 19:02 (0 min since the drop was detected)\nconcurrent players now 21818 vs 28430 before the drop (23% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,180 / 11,465 / 11,465; console_b 9,675 / 9,970 / 0; pc 6,916 / 7,119 / 7,080\nfleet: 331 active, 1 starting, 0 draining; capacity 33100 players; 332 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "outage",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 264,
+    "ok": 264,
+    "failed_no_capacity": 0,
+    "failed_upstream": 3324,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11668,
+     "observed": 11465
+    },
+    "console_b": {
+     "expected": 10209,
+     "observed": 0
+    },
+    "pc": {
+     "expected": 7292,
+     "observed": 7080
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "18:02",
+     "console_a": 10835,
+     "console_b": 9471,
+     "pc": 6762
+    },
+    {
+     "clock": "18:12",
+     "console_a": 10927,
+     "console_b": 9584,
+     "pc": 6842
+    },
+    {
+     "clock": "18:22",
+     "console_a": 11010,
+     "console_b": 9648,
+     "pc": 6891
+    },
+    {
+     "clock": "18:32",
+     "console_a": 11120,
+     "console_b": 9711,
+     "pc": 6937
+    },
+    {
+     "clock": "18:42",
+     "console_a": 11237,
+     "console_b": 9811,
+     "pc": 7005
+    },
+    {
+     "clock": "18:52",
+     "console_a": 11327,
+     "console_b": 9889,
+     "pc": 7065
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:001",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.9; releasing everything would have left 37657 unserved player-minutes and saved 12560 server-minutes."
+    },
+    {
+     "id": "H:008",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 28612 unserved player-minutes and saved 7759 server-minutes."
+    },
+    {
+     "id": "H:016",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:05",
+     "text": "N05 Planned maintenance\nAnnounced maintenance empties servers on purpose. Players do not return until it ends, usually well after the window. Release servers once the window starts; the calendar lists the window."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S04:2:1172",
+  "which": "first",
+  "clock": "19:32",
+  "decision": {
+   "action": "scale_down_partial",
+   "target_fleet_fraction": 0.9,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "H:001",
+    "H:000",
+    "H:008",
+    "N:01",
+    "N:10",
+    "N:02"
+   ],
+   "confidence": "high",
+   "rationale": "console_a upstream is in outage (0 players vs 11,331 before), console_b and pc are normal, our services are all healthy with 0 capacity failures. This is a provider outage, not a fault of ours. Past similar console outages (H:001, H:000, H:008) resolved best with partial_0.8\u20130.9; full release left 22k\u201337k unserved player-minutes. N:01 warns all players reconnect within ~10 min of recovery, so released servers cause failed sign-ons. N:10 says prefer partial over holding the whole fleet. Choosing 0.9 (\u2248304 of 338 servers) preserves headroom for the console_a rebound while trimming idle cost. Will re-check upstream status next cycle (N:02: page lags ~2 min) before releasing any further."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_service_health",
+   "get_upstream_status"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 19:32 (0 min since the drop was detected)\nconcurrent players now 21290 vs 28907 before the drop (26% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,331 / 11,588 / 0; console_b 10,026 / 10,195 / 10,195; pc 7,151 / 7,280 / 7,280\nfleet: 337 active, 1 starting, 0 draining; capacity 33700 players; 338 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "outage",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 229,
+    "ok": 229,
+    "failed_no_capacity": 0,
+    "failed_upstream": 3857,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11855,
+     "observed": 0
+    },
+    "console_b": {
+     "expected": 10373,
+     "observed": 10195
+    },
+    "pc": {
+     "expected": 7409,
+     "observed": 7280
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "18:32",
+     "console_a": 11118,
+     "console_b": 9746,
+     "pc": 6988
+    },
+    {
+     "clock": "18:42",
+     "console_a": 11196,
+     "console_b": 9817,
+     "pc": 7034
+    },
+    {
+     "clock": "18:52",
+     "console_a": 11284,
+     "console_b": 9894,
+     "pc": 7093
+    },
+    {
+     "clock": "19:02",
+     "console_a": 11397,
+     "console_b": 9995,
+     "pc": 7116
+    },
+    {
+     "clock": "19:12",
+     "console_a": 11462,
+     "console_b": 10052,
+     "pc": 7157
+    },
+    {
+     "clock": "19:22",
+     "console_a": 11545,
+     "console_b": 10127,
+     "pc": 7206
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:001",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.9; releasing everything would have left 37657 unserved player-minutes and saved 12560 server-minutes."
+    },
+    {
+     "id": "H:008",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 28612 unserved player-minutes and saved 7759 server-minutes."
+    },
+    {
+     "id": "H:016",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:02",
+     "text": "N02 Provider status page lag\nThe provider status page lags reality by a couple of minutes at both ends. A drop that starts before the page shows an outage may still be the provider. Re-check the page on the next cycle before releasing servers."
+    },
+    {
+     "id": "N:10",
+     "text": "N10 Cost of holding\nIdle servers cost money by the minute, and a partial scale-down after the first half hour of a likely rebound has usually cost little in unserved players. Prefer a partial scale-down to holding the whole fleet for hours."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S02:2:1437",
+  "which": "last",
+  "clock": "23:57",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.0,
+   "suspected_cause": "expected_decline",
+   "evidence_ids": [
+    "H:007",
+    "H:015",
+    "H:023",
+    "N:09"
+   ],
+   "confidence": "high",
+   "rationale": "At 23:57 the 43% decline is uniform across all three platforms (ratios 0.836/0.835/0.834), gradual over the past hour (recent_population shows smooth stepwise decline), and all upstream providers and internal services report ok. Signon data shows 193/193 success with zero capacity or 503 failures, ruling out a hidden outage or service error. The calendar is empty. Three directly comparable past drops (H:007, H:015, H:023) with the same signature (all platforms, no outage, no service error, no calendar event) had scale_down_full as the best-hindsight policy with zero unserved player-minutes. N:09 cautions to shed in part when the cause is truly unexplained, but here the late-night timing, gradual slope, and 100 minutes of continued decline with healthy signons point to a natural evening wind-down rather than a masked provider outage. Fleet at 250 servers for 21,466 players (86% util) is already tight and the trend is still falling, so releasing idle capacity down to current need is safe and cost-optimal."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge",
+   "find_similar_windows"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 23:57 (100 min since the drop was detected)\nconcurrent players now 21466 vs 37414 before the drop (43% lower)\nplayers by platform (30 min ago / peak since / now): console_a 8,960 / 8,960 / 8,581; console_b 7,829 / 7,829 / 7,501; pc 5,569 / 5,595 / 5,352\nfleet: 250 active, 0 starting, 0 draining; capacity 25000 players; 436 servers when the drop was detected\nprevious decision: scale_down_full (fraction 0.0; suspected cause then: expected_decline)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 193,
+    "ok": 193,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 10263,
+     "observed": 8581
+    },
+    "console_b": {
+     "expected": 8980,
+     "observed": 7501
+    },
+    "pc": {
+     "expected": 6414,
+     "observed": 5352
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "22:57",
+     "console_a": 9274,
+     "console_b": 8070,
+     "pc": 5761
+    },
+    {
+     "clock": "23:07",
+     "console_a": 9121,
+     "console_b": 8028,
+     "pc": 5730
+    },
+    {
+     "clock": "23:17",
+     "console_a": 9010,
+     "console_b": 7927,
+     "pc": 5662
+    },
+    {
+     "clock": "23:27",
+     "console_a": 8947,
+     "console_b": 7782,
+     "pc": 5566
+    },
+    {
+     "clock": "23:37",
+     "console_a": 8828,
+     "console_b": 7682,
+     "pc": 5490
+    },
+    {
+     "clock": "23:47",
+     "console_a": 8705,
+     "console_b": 7576,
+     "pc": 5414
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:022",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: hold; releasing everything would have left 0 unserved player-minutes and saved 0 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:030",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10480 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    },
+    {
+     "id": "N:09",
+     "text": "N09 Unexplained drop\nWith no provider status change, no service errors and no calendar entry, a drop is unexplained. Shed capacity in part and watch the next two cycles; it may be an outage the status page has not caught up with."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S09:2:1252",
+  "which": "last",
+  "clock": "20:52",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.85,
+   "suspected_cause": "demand_shift",
+   "evidence_ids": [
+    "H:006",
+    "H:004",
+    "H:005",
+    "N:08",
+    "N:01"
+   ],
+   "confidence": "high",
+   "rationale": "Patch 4.2 released at 18:00 caused a uniform ~32% drop below forecast across all three platforms. Population has held flat for 110 minutes (console_a 8158-8246, console_b 7154-7202, pc 5098-5150). No provider outage, no service failure, zero sign-on failures. Matches N:08 (unpopular patch, level settled, does not return same day) and H:006 (demand_shift, all platforms, patch, scale_down_full was optimal). The 'confirm level has held' condition in N:08 is satisfied. Idle servers at 238 for 20496 players waste cost with no recovery wave expected."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_signon_breakdown",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:52 (110 min since the drop was detected)\nconcurrent players now 20496 vs 23756 before the drop (14% lower)\nplayers by platform (30 min ago / peak since / now): console_a 8,161 / 8,246 / 8,167; console_b 7,220 / 7,241 / 7,226; pc 5,100 / 5,150 / 5,107\nfleet: 238 active, 0 starting, 0 draining; capacity 23800 players; 275 servers when the drop was detected\nprevious decision: scale_down_full (fraction 0.75; suspected cause then: demand_shift)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 249,
+    "ok": 249,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11979,
+     "observed": 8167
+    },
+    "console_b": {
+     "expected": 10482,
+     "observed": 7226
+    },
+    "pc": {
+     "expected": 7487,
+     "observed": 5107
+    }
+   },
+   "calendar": [
+    {
+     "clock": "18:00",
+     "kind": "patch",
+     "text": "Patch 4.2 released"
+    }
+   ],
+   "population_last_hour": [
+    {
+     "clock": "19:52",
+     "console_a": 8197,
+     "console_b": 7155,
+     "pc": 5118
+    },
+    {
+     "clock": "20:02",
+     "console_a": 8194,
+     "console_b": 7160,
+     "pc": 5110
+    },
+    {
+     "clock": "20:12",
+     "console_a": 8189,
+     "console_b": 7180,
+     "pc": 5112
+    },
+    {
+     "clock": "20:22",
+     "console_a": 8184,
+     "console_b": 7175,
+     "pc": 5125
+    },
+    {
+     "clock": "20:32",
+     "console_a": 8192,
+     "console_b": 7182,
+     "pc": 5125
+    },
+    {
+     "clock": "20:42",
+     "console_a": 8210,
+     "console_b": 7202,
+     "pc": 5138
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:004",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+    },
+    {
+     "id": "H:005",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17224 server-minutes."
+    },
+    {
+     "id": "H:006",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 11352 server-minutes."
+    },
+    {
+     "id": "H:022",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: hold; releasing everything would have left 0 unserved player-minutes and saved 0 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:05",
+     "text": "N05 Planned maintenance\nAnnounced maintenance empties servers on purpose. Players do not return until it ends, usually well after the window. Release servers once the window starts; the calendar lists the window."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S07:2:1237",
+  "which": "last",
+  "clock": "20:37",
+  "decision": {
+   "action": "hold",
+   "target_fleet_fraction": 1.0,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "N:01",
+    "N:03",
+    "N:04",
+    "N:08",
+    "H:024",
+    "H:016",
+    "H:026"
+   ],
+   "confidence": "high",
+   "rationale": "Console_b went to zero at 20:17 and is only ~83% recovered (8,448/~10,250) as of 20:37. Fleet is at 99% capacity with 73 capacity-rejected sign-ons and 71 retrying in the last minute. N:01 mandates holding the fleet through the first 30 minutes after recovery (recovery started ~20:32, only 5 min elapsed). H:024/H:016 (identical console_b provider-outage patterns) show full release would have cost ~25,000+ unserved player-minutes. No calendar event, no sustained decline, all other platforms stable. Re-evaluate at ~21:05 for a partial_0.8 trim."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge",
+   "search_knowledge",
+   "get_recent_population"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:37 (20 min since the drop was detected)\nconcurrent players now 27229 vs 29332 before the drop (7% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,693 / 11,776 / 11,712; console_b 10,221 / 10,316 / 8,448; pc 7,318 / 7,382 / 7,340\nfleet: 275 active, 48 starting, 0 draining; capacity 27500 players; 343 servers when the drop was detected\nprevious decision: hold (fraction 0.8; suspected cause then: provider_outage)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 574,
+    "ok": 501,
+    "failed_no_capacity": 73,
+    "failed_upstream": 0,
+    "queued": 71,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11998,
+     "observed": 11712
+    },
+    "console_b": {
+     "expected": 10498,
+     "observed": 8448
+    },
+    "pc": {
+     "expected": 7499,
+     "observed": 7340
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "19:37",
+     "console_a": 11637,
+     "console_b": 10127,
+     "pc": 7243
+    },
+    {
+     "clock": "19:47",
+     "console_a": 11613,
+     "console_b": 10221,
+     "pc": 7311
+    },
+    {
+     "clock": "19:57",
+     "console_a": 11658,
+     "console_b": 10256,
+     "pc": 7325
+    },
+    {
+     "clock": "20:07",
+     "console_a": 11752,
+     "console_b": 10223,
+     "pc": 7298
+    },
+    {
+     "clock": "20:17",
+     "console_a": 11766,
+     "console_b": 0,
+     "pc": 7310
+    },
+    {
+     "clock": "20:27",
+     "console_a": 11776,
+     "console_b": 0,
+     "pc": 7311
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:004",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+    },
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:016",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:024",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25318 unserved player-minutes and saved 10495 server-minutes."
+    },
+    {
+     "id": "H:026",
+     "text": "platform fault on console_b; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 25726 unserved player-minutes and saved 3993 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:04",
+     "text": "N04 Global sign-on gateway fault\nA fault in our own gateway drops every platform at the same moment and service health shows gateway errors. Retries are heavy after the fix. Hold the whole fleet until the gateway is healthy and the first reconnect wave has passed."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S03:0:1202",
+  "which": "first",
+  "clock": "20:02",
+  "decision": {
+   "action": "scale_down_partial",
+   "target_fleet_fraction": 0.7,
+   "suspected_cause": "unknown",
+   "evidence_ids": [
+    "H:002",
+    "H:010",
+    "H:018",
+    "N:01",
+    "N:03"
+   ],
+   "confidence": "medium",
+   "rationale": "console_a dropped to 0 while console_b and pc remain near expected. Service health shows auth_service error (TLS cert expired for console_a) and signon_breakdown shows 3945 rejections by our services (503) with 0 capacity failures. Upstream status is ok for all platforms, so this is an internal auth failure, not a provider outage. Ops note N:03 confirms single-platform auth/cert failures behave like outages: all players return at once once fixed. Three similar past drops (H:002, H:010, H:018) all had our_service_error=true and best hindsight policy of partial_0.7-0.8; full release caused 32k-36k unserved player-minutes. Holding 70% (~240 servers, ~24k capacity) covers the ~17.5k active players plus console_a recovery margin without over-provisioning. Full scale-down risks a failed sign-on cascade on recovery (N:01)."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:02 (0 min since the drop was detected)\nconcurrent players now 21427 vs 29242 before the drop (27% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,642 / 11,724 / 0; console_b 10,074 / 10,269 / 10,206; pc 7,284 / 7,333 / 7,327\nfleet: 341 active, 1 starting, 0 draining; capacity 34100 players; 342 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "error: TLS certificate expired for console_a auth",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 182,
+    "ok": 182,
+    "failed_no_capacity": 0,
+    "failed_upstream": 3945,
+    "queued": 0,
+    "rejected_by_us": 3945
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11966,
+     "observed": 0
+    },
+    "console_b": {
+     "expected": 10470,
+     "observed": 10206
+    },
+    "pc": {
+     "expected": 7479,
+     "observed": 7327
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "19:02",
+     "console_a": 11404,
+     "console_b": 9953,
+     "pc": 7151
+    },
+    {
+     "clock": "19:12",
+     "console_a": 11480,
+     "console_b": 10020,
+     "pc": 7194
+    },
+    {
+     "clock": "19:22",
+     "console_a": 11519,
+     "console_b": 10057,
+     "pc": 7220
+    },
+    {
+     "clock": "19:32",
+     "console_a": 11569,
+     "console_b": 10100,
+     "pc": 7259
+    },
+    {
+     "clock": "19:42",
+     "console_a": 11609,
+     "console_b": 10145,
+     "pc": 7282
+    },
+    {
+     "clock": "19:52",
+     "console_a": 11631,
+     "console_b": 10200,
+     "pc": 7290
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:002",
+     "text": "platform fault on console_a; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 36078 unserved player-minutes and saved 3863 server-minutes."
+    },
+    {
+     "id": "H:010",
+     "text": "platform fault on console_a; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 34942 unserved player-minutes and saved 12901 server-minutes."
+    },
+    {
+     "id": "H:018",
+     "text": "platform fault on console_a; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 32305 unserved player-minutes and saved 12187 server-minutes."
+    },
+    {
+     "id": "H:024",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25318 unserved player-minutes and saved 10495 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:09",
+     "text": "N09 Unexplained drop\nWith no provider status change, no service errors and no calendar entry, a drop is unexplained. Shed capacity in part and watch the next two cycles; it may be an outage the status page has not caught up with."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S13:0:1106",
+  "which": "first",
+  "clock": "18:26",
+  "decision": {
+   "action": "hold",
+   "target_fleet_fraction": 1.0,
+   "suspected_cause": "global_fault",
+   "evidence_ids": [
+    "N:04",
+    "N:01",
+    "H:003",
+    "H:011",
+    "H:019"
+   ],
+   "confidence": "high",
+   "rationale": "Our signon_gateway is returning 503 under launch load (our own service fault, not a provider outage). All 308,918 sign-on requests were rejected by our service; all three platforms dropped simultaneously. Upstream providers are healthy. The game launched at 18:00, creating a massive concurrent sign-on surge. N:04 explicitly directs holding the full fleet until the gateway is healthy and the reconnect wave has passed. Similar past global-fault drops (H:003, H:011, H:019) show full release would leave 144K-172K player-minutes unserved, while partial 0.7-0.8 was marginally better than hold. Given the gateway is still in error state and ~561K players will reconnect simultaneously upon recovery, holding is the safest near-optimal action. Reassess after gateway recovers and the first 10-minute reconnect wave passes."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_signon_breakdown",
+   "get_calendar",
+   "find_similar_windows",
+   "get_forecast",
+   "search_knowledge",
+   "get_service_health",
+   "get_signon_breakdown"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 18:26 (0 min since the drop was detected)\nconcurrent players now 387333 vs 561000 before the drop (31% lower)\nplayers by platform (30 min ago / peak since / now): console_a 0 / 240,498 / 0; console_b 0 / 210,206 / 0; pc 0 / 150,296 / 0\nfleet: 6810 active, 2800 starting, 0 draining; capacity 681000 players; 9610 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "error: signon_gateway returning 503 under launch load",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 0,
+    "ok": 0,
+    "failed_no_capacity": 0,
+    "failed_upstream": 308918,
+    "queued": 0,
+    "rejected_by_us": 308918
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11349,
+     "observed": 0
+    },
+    "console_b": {
+     "expected": 9930,
+     "observed": 0
+    },
+    "pc": {
+     "expected": 7093,
+     "observed": 0
+    }
+   },
+   "calendar": [
+    {
+     "clock": "18:00",
+     "kind": "launch",
+     "text": "Game launch: servers open 18:00"
+    }
+   ],
+   "population_last_hour": [
+    {
+     "clock": "17:26",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "17:36",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "17:46",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "17:56",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "18:06",
+     "console_a": 402,
+     "console_b": 347,
+     "pc": 251
+    },
+    {
+     "clock": "18:16",
+     "console_a": 112525,
+     "console_b": 98123,
+     "pc": 70352
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:003",
+     "text": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 172488 unserved player-minutes and saved 10628 server-minutes."
+    },
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:011",
+     "text": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 171563 unserved player-minutes and saved 4982 server-minutes."
+    },
+    {
+     "id": "H:019",
+     "text": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 144082 unserved player-minutes and saved 7801 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:04",
+     "text": "N04 Global sign-on gateway fault\nA fault in our own gateway drops every platform at the same moment and service health shows gateway errors. Retries are heavy after the fix. Hold the whole fleet until the gateway is healthy and the first reconnect wave has passed."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S07:2:1217",
+  "which": "first",
+  "clock": "20:17",
+  "decision": {
+   "action": "scale_down_partial",
+   "target_fleet_fraction": 0.8,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "H:000",
+    "H:016",
+    "N:01",
+    "H:008",
+    "H:001"
+   ],
+   "confidence": "high",
+   "rationale": "console_b upstream is in outage while our services and the other two platforms are healthy. All ~10,200 console_b players dropped to 0 simultaneously, matching a provider-side disconnect. Ops note N:01 warns that on recovery the full platform reconnects within ~10 minutes and released servers cause a second wave of failed sign-ons. Historical analogues H:000 and H:016 (same platform, same cause) show the hindsight-optimal policy is partial_0.8; full release would have left 22k\u201325k player-minutes unserved. Holding the full 343-server fleet wastes idle cost on a dead platform. Keeping 80% (\u2248274 servers) balances both risks. Re-evaluate in 30 minutes or as soon as upstream status returns to 'ok'.\n"
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_recent_population"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:17 (0 min since the drop was detected)\nconcurrent players now 22478 vs 29332 before the drop (23% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,651 / 11,752 / 11,701; console_b 10,210 / 10,316 / 0; pc 7,266 / 7,365 / 7,335\nfleet: 342 active, 1 starting, 0 draining; capacity 34200 players; 343 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "outage",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 211,
+    "ok": 211,
+    "failed_no_capacity": 0,
+    "failed_upstream": 3378,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11993,
+     "observed": 11701
+    },
+    "console_b": {
+     "expected": 10494,
+     "observed": 0
+    },
+    "pc": {
+     "expected": 7495,
+     "observed": 7335
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "19:17",
+     "console_a": 11529,
+     "console_b": 10033,
+     "pc": 7170
+    },
+    {
+     "clock": "19:27",
+     "console_a": 11595,
+     "console_b": 10091,
+     "pc": 7207
+    },
+    {
+     "clock": "19:37",
+     "console_a": 11637,
+     "console_b": 10127,
+     "pc": 7243
+    },
+    {
+     "clock": "19:47",
+     "console_a": 11613,
+     "console_b": 10221,
+     "pc": 7311
+    },
+    {
+     "clock": "19:57",
+     "console_a": 11658,
+     "console_b": 10256,
+     "pc": 7325
+    },
+    {
+     "clock": "20:07",
+     "console_a": 11752,
+     "console_b": 10223,
+     "pc": 7298
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:001",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.9; releasing everything would have left 37657 unserved player-minutes and saved 12560 server-minutes."
+    },
+    {
+     "id": "H:008",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 28612 unserved player-minutes and saved 7759 server-minutes."
+    },
+    {
+     "id": "H:016",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S02:2:1337",
+  "which": "first",
+  "clock": "22:17",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.72,
+   "suspected_cause": "expected_decline",
+   "evidence_ids": [
+    "H:004",
+    "H:005",
+    "N:06"
+   ],
+   "confidence": "high",
+   "rationale": "Weekend event ended at 22:00 (calendar). Drop began 22:02 and is uniform across all three platforms with no upstream outage, no service error, and zero sign-on failures. Ops note N:06 states players do not return after an event ends that evening. Two matching past drops (H:004, H:005) confirm scale_down_full left 0 unserved players and saved ~16k server-minutes. Release all surplus capacity down to the ~31.5k current demand."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 22:17 (0 min since the drop was detected)\nconcurrent players now 31467 vs 37414 before the drop (16% lower)\nplayers by platform (30 min ago / peak since / now): console_a 14,997 / 14,997 / 12,372; console_b 13,110 / 13,131 / 10,941; pc 9,321 / 9,393 / 7,803\nfleet: 436 active, 0 starting, 1 draining; capacity 43600 players; 436 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 0,
+    "ok": 0,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11512,
+     "observed": 12372
+    },
+    "console_b": {
+     "expected": 10073,
+     "observed": 10941
+    },
+    "pc": {
+     "expected": 7195,
+     "observed": 7803
+    }
+   },
+   "calendar": [
+    {
+     "clock": "17:00",
+     "kind": "event",
+     "text": "Weekend event: ends 22:00"
+    }
+   ],
+   "population_last_hour": [
+    {
+     "clock": "21:17",
+     "console_a": 15197,
+     "console_b": 13226,
+     "pc": 9440
+    },
+    {
+     "clock": "21:27",
+     "console_a": 15058,
+     "console_b": 13252,
+     "pc": 9461
+    },
+    {
+     "clock": "21:37",
+     "console_a": 14984,
+     "console_b": 13182,
+     "pc": 9417
+    },
+    {
+     "clock": "21:47",
+     "console_a": 14990,
+     "console_b": 13038,
+     "pc": 9325
+    },
+    {
+     "clock": "21:57",
+     "console_a": 14901,
+     "console_b": 12965,
+     "pc": 9267
+    },
+    {
+     "clock": "22:07",
+     "console_a": 13681,
+     "console_b": 12099,
+     "pc": 8628
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:004",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+    },
+    {
+     "id": "H:005",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17224 server-minutes."
+    },
+    {
+     "id": "H:006",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 11352 server-minutes."
+    },
+    {
+     "id": "N:05",
+     "text": "N05 Planned maintenance\nAnnounced maintenance empties servers on purpose. Players do not return until it ends, usually well after the window. Release servers once the window starts; the calendar lists the window."
+    },
+    {
+     "id": "N:06",
+     "text": "N06 Event ending\nWhen a live event ends, players leave together and do not come back that evening. The calendar shows the end time. Release servers promptly; holding capacity costs money with no rebound."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S12:1:1387",
+  "which": "last",
+  "clock": "23:07",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.0,
+   "suspected_cause": "unknown",
+   "evidence_ids": [
+    "H:007",
+    "H:015",
+    "H:023",
+    "N:01",
+    "N:03",
+    "N:08"
+   ],
+   "confidence": "high",
+   "rationale": "All three providers report ok and our gateway/auth/allocator are healthy, ruling out provider outage (N:01) and internal service failure (N:03). The drop is uniform across all platforms (~73.5% of forecast) with a smooth 60+ minute gradual decline, consistent with natural evening player taper. Sign-on stats show 173/173 successes, zero capacity failures, zero 503s \u2014 no rebound risk. 110 minutes have elapsed with stable, flattening population. Three closely-matching historical drops (H:007, H:015, H:023) all had the same profile and scale_down_full was optimal in hindsight with 0 unserved player-minutes. Idle servers cost money and the population is near the evening floor; releasing down to current need is the correct call."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_recent_population",
+   "get_signon_breakdown"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 23:07 (110 min since the drop was detected)\nconcurrent players now 20214 vs 29333 before the drop (31% lower)\nplayers by platform (30 min ago / peak since / now): console_a 8,306 / 8,340 / 8,075; console_b 7,273 / 7,301 / 7,055; pc 5,194 / 5,215 / 5,041\nfleet: 235 active, 0 starting, 0 draining; capacity 23500 players; 343 servers when the drop was detected\nprevious decision: scale_down_full (fraction 0.0; suspected cause then: unknown)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 173,
+    "ok": 173,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 10971,
+     "observed": 8075
+    },
+    "console_b": {
+     "expected": 9600,
+     "observed": 7055
+    },
+    "pc": {
+     "expected": 6857,
+     "observed": 5041
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "22:07",
+     "console_a": 8493,
+     "console_b": 7472,
+     "pc": 5337
+    },
+    {
+     "clock": "22:17",
+     "console_a": 8437,
+     "console_b": 7423,
+     "pc": 5302
+    },
+    {
+     "clock": "22:27",
+     "console_a": 8372,
+     "console_b": 7366,
+     "pc": 5261
+    },
+    {
+     "clock": "22:37",
+     "console_a": 8299,
+     "console_b": 7301,
+     "pc": 5215
+    },
+    {
+     "clock": "22:47",
+     "console_a": 8216,
+     "console_b": 7228,
+     "pc": 5163
+    },
+    {
+     "clock": "22:57",
+     "console_a": 8138,
+     "console_b": 7160,
+     "pc": 5114
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:028",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22174 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S03:0:1282",
+  "which": "last",
+  "clock": "21:22",
+  "decision": {
+   "action": "scale_down_partial",
+   "target_fleet_fraction": 0.85,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "N:01",
+    "H:017",
+    "H:032"
+   ],
+   "confidence": "medium",
+   "rationale": "console_a was at 0 for ~45 min (20:22-21:07) then rebounded to full 9,027 within 5 min \u2014 classic single-platform provider disruption now recovered. N:01 mandates keeping most fleet through first 30 min post-recovery (only ~10 min elapsed). H:017/H:032 show console_a outages where partial (0.7-0.8) was hindsight-best and full release caused tens of thousands of unserved minutes. We are at ~90% utilization (26,382/29,400) with 361/361 sign-ons OK, so a conservative trim to 85% (~250 servers) frees idle cost while retaining headroom for the final console_a ramp and any retry churn. No calendar event, no upstream fault, no our-service error \u2014 rules out maintenance (N:05) and internal failure."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_recent_population",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 21:22 (80 min since the drop was detected)\nconcurrent players now 26382 vs 29242 before the drop (10% lower)\nplayers by platform (30 min ago / peak since / now): console_a 0 / 9,027 / 9,027; console_b 10,202 / 10,274 / 10,202; pc 7,377 / 7,377 / 7,250\nfleet: 294 active, 15 starting, 0 draining; capacity 29400 players; 342 servers when the drop was detected\nprevious decision: scale_down_partial (fraction 0.75; suspected cause then: unknown)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 361,
+    "ok": 361,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11883,
+     "observed": 9027
+    },
+    "console_b": {
+     "expected": 10398,
+     "observed": 10202
+    },
+    "pc": {
+     "expected": 7427,
+     "observed": 7250
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "20:22",
+     "console_a": 0,
+     "console_b": 10283,
+     "pc": 7333
+    },
+    {
+     "clock": "20:32",
+     "console_a": 0,
+     "console_b": 10284,
+     "pc": 7342
+    },
+    {
+     "clock": "20:42",
+     "console_a": 0,
+     "console_b": 10246,
+     "pc": 7360
+    },
+    {
+     "clock": "20:52",
+     "console_a": 0,
+     "console_b": 10240,
+     "pc": 7351
+    },
+    {
+     "clock": "21:02",
+     "console_a": 0,
+     "console_b": 10202,
+     "pc": 7326
+    },
+    {
+     "clock": "21:12",
+     "console_a": 5988,
+     "console_b": 10172,
+     "pc": 7312
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:017",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 36707 unserved player-minutes and saved 3456 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:032",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.7; releasing everything would have left 32170 unserved player-minutes and saved 15887 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:05",
+     "text": "N05 Planned maintenance\nAnnounced maintenance empties servers on purpose. Players do not return until it ends, usually well after the window. Release servers once the window starts; the calendar lists the window."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S05:0:1201",
+  "which": "first",
+  "clock": "20:01",
+  "decision": {
+   "action": "hold",
+   "target_fleet_fraction": 1.0,
+   "suspected_cause": "global_fault",
+   "evidence_ids": [
+    "N:04",
+    "N:01",
+    "H:003",
+    "H:011",
+    "H:019",
+    "H:016",
+    "H:000"
+   ],
+   "confidence": "high",
+   "rationale": "Signon_gateway is returning 503s while all upstream providers are healthy and auth_service/allocator are OK. All three platforms dropped to 0 simultaneously, with 9,918 sign-on attempts rejected by our 503 in the last minute and zero successful sign-ons. This is an internal gateway fault, not a real player departure. Ops note N:04 explicitly directs: 'Hold the whole fleet until the gateway is healthy and the first reconnect wave has passed.' N:01 reinforces that releasing servers during an outage causes failed sign-ons and a second wave of retries. Past similar events (H:003, H:011, H:019) all favored partial or hold over full release. The full ~29k player population will reconnect in a short burst once the gateway recovers, so no servers should be released at this time."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_signon_breakdown",
+   "get_calendar",
+   "get_forecast",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:01 (0 min since the drop was detected)\nconcurrent players now 19477 vs 29227 before the drop (33% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,632 / 11,721 / 0; console_b 10,088 / 10,269 / 0; pc 7,271 / 7,325 / 0\nfleet: 340 active, 1 starting, 0 draining; capacity 34000 players; 341 servers when the drop was detected\nprevious decision: none (first look)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "error: signon_gateway returning 503",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 0,
+    "ok": 0,
+    "failed_no_capacity": 0,
+    "failed_upstream": 9918,
+    "queued": 0,
+    "rejected_by_us": 9918
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11964,
+     "observed": 0
+    },
+    "console_b": {
+     "expected": 10468,
+     "observed": 0
+    },
+    "pc": {
+     "expected": 7477,
+     "observed": 0
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "19:01",
+     "console_a": 11456,
+     "console_b": 9913,
+     "pc": 7154
+    },
+    {
+     "clock": "19:11",
+     "console_a": 11543,
+     "console_b": 9988,
+     "pc": 7201
+    },
+    {
+     "clock": "19:21",
+     "console_a": 11594,
+     "console_b": 10031,
+     "pc": 7237
+    },
+    {
+     "clock": "19:31",
+     "console_a": 11655,
+     "console_b": 10084,
+     "pc": 7280
+    },
+    {
+     "clock": "19:41",
+     "console_a": 11597,
+     "console_b": 10208,
+     "pc": 7247
+    },
+    {
+     "clock": "19:51",
+     "console_a": 11602,
+     "console_b": 10265,
+     "pc": 7247
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:003",
+     "text": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.7; releasing everything would have left 172488 unserved player-minutes and saved 10628 server-minutes."
+    },
+    {
+     "id": "H:011",
+     "text": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 171563 unserved player-minutes and saved 4982 server-minutes."
+    },
+    {
+     "id": "H:016",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+    },
+    {
+     "id": "H:019",
+     "text": "global fault on all; our service health showed errors; best policy in hindsight: partial_0.8; releasing everything would have left 144082 unserved player-minutes and saved 7801 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:04",
+     "text": "N04 Global sign-on gateway fault\nA fault in our own gateway drops every platform at the same moment and service health shows gateway errors. Retries are heavy after the fix. Hold the whole fleet until the gateway is healthy and the first reconnect wave has passed."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S10:1:1436",
+  "which": "last",
+  "clock": "23:56",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.0,
+   "suspected_cause": "platform_fault",
+   "evidence_ids": [
+    "N:05",
+    "H:012",
+    "H:013",
+    "H:004",
+    "H:005"
+   ],
+   "confidence": "high",
+   "rationale": "Maintenance window started at 22:00 and is still open. All providers and services healthy. Players are draining smoothly with zero sign-on attempts. Past maintenance drops (H:012, H:013) confirm scale_down_full leaves 0 unserved players. Safe to release all excess capacity."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge",
+   "get_signon_breakdown"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 23:56 (100 min since the drop was detected)\nconcurrent players now 7970 vs 28790 before the drop (72% lower)\nplayers by platform (30 min ago / peak since / now): console_a 4,396 / 4,396 / 3,144; console_b 3,882 / 3,882 / 2,776; pc 2,741 / 2,741 / 1,961\nfleet: 92 active, 0 starting, 2 draining; capacity 9200 players; 336 servers when the drop was detected\nprevious decision: scale_down_full (fraction 0.0; suspected cause then: platform_fault)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 0,
+    "ok": 0,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 10279,
+     "observed": 3144
+    },
+    "console_b": {
+     "expected": 8994,
+     "observed": 2776
+    },
+    "pc": {
+     "expected": 6424,
+     "observed": 1961
+    }
+   },
+   "calendar": [
+    {
+     "clock": "22:00",
+     "kind": "maintenance",
+     "text": "Planned maintenance from 22:00"
+    }
+   ],
+   "population_last_hour": [
+    {
+     "clock": "22:56",
+     "console_a": 6078,
+     "console_b": 5368,
+     "pc": 3790
+    },
+    {
+     "clock": "23:06",
+     "console_a": 5436,
+     "console_b": 4800,
+     "pc": 3390
+    },
+    {
+     "clock": "23:16",
+     "console_a": 4861,
+     "console_b": 4293,
+     "pc": 3031
+    },
+    {
+     "clock": "23:26",
+     "console_a": 4347,
+     "console_b": 3839,
+     "pc": 2711
+    },
+    {
+     "clock": "23:36",
+     "console_a": 3887,
+     "console_b": 3433,
+     "pc": 2424
+    },
+    {
+     "clock": "23:46",
+     "console_a": 3477,
+     "console_b": 3070,
+     "pc": 2168
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:004",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+    },
+    {
+     "id": "H:005",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17224 server-minutes."
+    },
+    {
+     "id": "H:006",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 11352 server-minutes."
+    },
+    {
+     "id": "H:012",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 21345 server-minutes."
+    },
+    {
+     "id": "H:013",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22005 server-minutes."
+    },
+    {
+     "id": "N:05",
+     "text": "N05 Planned maintenance\nAnnounced maintenance empties servers on purpose. Players do not return until it ends, usually well after the window. Release servers once the window starts; the calendar lists the window."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    },
+    {
+     "id": "N:09",
+     "text": "N09 Unexplained drop\nWith no provider status change, no service errors and no calendar entry, a drop is unexplained. Shed capacity in part and watch the next two cycles; it may be an outage the status page has not caught up with."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S04:2:1252",
+  "which": "last",
+  "clock": "20:52",
+  "decision": {
+   "action": "hold",
+   "target_fleet_fraction": 0.8,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "N:01",
+    "N:02",
+    "H:008",
+    "H:032"
+   ],
+   "confidence": "medium",
+   "rationale": "Console_a provider outage: all 8,262 console_a players disconnected and stayed at 0 from before 19:52 until 20:47, then recovered to 8,262 by 20:52. It is now 20:52, only ~5 minutes into the recovery window. Ops note N:01 explicitly instructs to keep most of the fleet through the outage AND the first 30 minutes after recovery to avoid failed sign-ons from the reconnect storm. N:02 warns the provider status page can lag by a couple minutes, so a secondary blip is still possible. Past analogous console_a outages (H:008, H:032) show the best hindsight policy was partial (0.7-0.8), not full release, and full release caused 28,000-32,000 unserved player-minutes. Current sign-on health is clean (621/621 OK, 0 capacity failures), but we are too early in the recovery window to release capacity. Hold at 0.8 fraction and re-evaluate at ~21:25 (30 min post-recovery) with a fresh upstream and sign-on check before considering scale_down_partial."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:52 (80 min since the drop was detected)\nconcurrent players now 25567 vs 28907 before the drop (12% lower)\nplayers by platform (30 min ago / peak since / now): console_a 0 / 8,262 / 8,262; console_b 10,322 / 10,337 / 10,314; pc 7,376 / 7,383 / 7,365\nfleet: 271 active, 32 starting, 0 draining; capacity 27100 players; 338 servers when the drop was detected\nprevious decision: hold (fraction 0.8; suspected cause then: provider_outage)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 621,
+    "ok": 621,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11979,
+     "observed": 8262
+    },
+    "console_b": {
+     "expected": 10482,
+     "observed": 10314
+    },
+    "pc": {
+     "expected": 7487,
+     "observed": 7365
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "19:52",
+     "console_a": 0,
+     "console_b": 10224,
+     "pc": 7279
+    },
+    {
+     "clock": "20:02",
+     "console_a": 0,
+     "console_b": 10227,
+     "pc": 7328
+    },
+    {
+     "clock": "20:12",
+     "console_a": 0,
+     "console_b": 10255,
+     "pc": 7351
+    },
+    {
+     "clock": "20:22",
+     "console_a": 0,
+     "console_b": 10252,
+     "pc": 7348
+    },
+    {
+     "clock": "20:32",
+     "console_a": 0,
+     "console_b": 10258,
+     "pc": 7355
+    },
+    {
+     "clock": "20:42",
+     "console_a": 0,
+     "console_b": 10290,
+     "pc": 7325
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:008",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 28612 unserved player-minutes and saved 7759 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:032",
+     "text": "provider outage on console_a; provider status showed an outage; best policy in hindsight: partial_0.7; releasing everything would have left 32170 unserved player-minutes and saved 15887 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:02",
+     "text": "N02 Provider status page lag\nThe provider status page lags reality by a couple of minutes at both ends. A drop that starts before the page shows an outage may still be the provider. Re-check the page on the next cycle before releasing servers."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S08:0:1242",
+  "which": "last",
+  "clock": "20:42",
+  "decision": {
+   "action": "hold",
+   "target_fleet_fraction": 0.8,
+   "suspected_cause": "provider_outage",
+   "evidence_ids": [
+    "H:000",
+    "H:016",
+    "N:01"
+   ],
+   "confidence": "high",
+   "rationale": "console_b went to zero for the full hour (19:42-20:37) then reconnected to 4128 in the last 5 minutes \u2014 classic provider-disconnect-then-recover signature on a single platform while console_a and pc stayed at expected levels. Upstream status now reads ok for all platforms (lagging ~2 min), our services are healthy, and sign-on log shows 1961 ok / 0 failed in the last minute, placing us inside the early recovery window. Ops note N:01 and the two closest precedent drops (H:000, H:016, both console_b provider outages) both conclude partial_0.8 was optimal and a full release would have left 22k-25k unserved player-minutes. Releasing now risks a second failed sign-on wave; hold the fleet at 0.8 this cycle and re-evaluate next cycle once console_b has been stable for ~30 min."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_signon_breakdown",
+   "get_forecast",
+   "get_recent_population",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 20:42 (100 min since the drop was detected)\nconcurrent players now 21276 vs 28430 before the drop (25% lower)\nplayers by platform (30 min ago / peak since / now): console_a 11,771 / 11,811 / 11,811; console_b 0 / 4,128 / 4,128; pc 7,281 / 7,360 / 7,294\nfleet: 266 active, 12 starting, 0 draining; capacity 26600 players; 332 servers when the drop was detected\nprevious decision: hold (fraction 0.8; suspected cause then: provider_outage)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 1961,
+    "ok": 1961,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11994,
+     "observed": 11811
+    },
+    "console_b": {
+     "expected": 10495,
+     "observed": 4128
+    },
+    "pc": {
+     "expected": 7496,
+     "observed": 7294
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "19:42",
+     "console_a": 11652,
+     "console_b": 0,
+     "pc": 7272
+    },
+    {
+     "clock": "19:52",
+     "console_a": 11664,
+     "console_b": 0,
+     "pc": 7305
+    },
+    {
+     "clock": "20:02",
+     "console_a": 11669,
+     "console_b": 0,
+     "pc": 7303
+    },
+    {
+     "clock": "20:12",
+     "console_a": 11700,
+     "console_b": 0,
+     "pc": 7298
+    },
+    {
+     "clock": "20:22",
+     "console_a": 11735,
+     "console_b": 0,
+     "pc": 7316
+    },
+    {
+     "clock": "20:32",
+     "console_a": 11743,
+     "console_b": 0,
+     "pc": 7325
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:000",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 22655 unserved player-minutes and saved 5968 server-minutes."
+    },
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:016",
+     "text": "provider outage on console_b; provider status showed an outage; best policy in hindsight: partial_0.8; releasing everything would have left 25413 unserved player-minutes and saved 8153 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:09",
+     "text": "N09 Unexplained drop\nWith no provider status change, no service errors and no calendar entry, a drop is unexplained. Shed capacity in part and watch the next two cycles; it may be an outage the status page has not caught up with."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S05:0:1271",
+  "which": "last",
+  "clock": "21:11",
+  "decision": {
+   "action": "scale_down_full",
+   "target_fleet_fraction": 0.0,
+   "suspected_cause": "unknown",
+   "evidence_ids": [
+    "H:007",
+    "H:015",
+    "H:023",
+    "N:01",
+    "N:09"
+   ],
+   "confidence": "high",
+   "rationale": "All three most-similar past drops (H:007, H:015, H:023) were uniform all-platform declines with no provider outage, no service errors, and no calendar event. In each case scale_down_full resulted in 0 unserved player-minutes while saving 5,321\u201310,394 server-minutes. Our current situation matches that pattern exactly: upstream status is ok on all platforms, service health is clean, 400/400 sign-ons succeeded with zero capacity failures or retries, and the forecast shows a uniform ~13% shortfall (ratio 0.869) consistent with natural evening decline rather than an outage. No outage rebound risk exists (N:01 not triggered since no provider is down). We have 70 minutes of observation at the current reduced level with no adverse events. Releasing all excess servers is both safe and cost-optimal."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 21:11 (70 min since the drop was detected)\nconcurrent players now 25779 vs 29227 before the drop (12% lower)\nplayers by platform (30 min ago / peak since / now): console_a 2,844 / 10,394 / 10,394; console_b 2,453 / 9,012 / 9,012; pc 1,794 / 6,497 / 6,497\nfleet: 291 active, 11 starting, 0 draining; capacity 29100 players; 341 servers when the drop was detected\nprevious decision: scale_down_partial (fraction 0.85; suspected cause then: unknown)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 400,
+    "ok": 400,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11927,
+     "observed": 10394
+    },
+    "console_b": {
+     "expected": 10436,
+     "observed": 9012
+    },
+    "pc": {
+     "expected": 7455,
+     "observed": 6497
+    }
+   },
+   "calendar": [],
+   "population_last_hour": [
+    {
+     "clock": "20:11",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "20:21",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "20:31",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "20:41",
+     "console_a": 4786,
+     "console_b": 4124,
+     "pc": 2985
+    },
+    {
+     "clock": "20:51",
+     "console_a": 8547,
+     "console_b": 7414,
+     "pc": 5339
+    },
+    {
+     "clock": "21:01",
+     "console_a": 9954,
+     "console_b": 8612,
+     "pc": 6213
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:015",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 5321 server-minutes."
+    },
+    {
+     "id": "H:023",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 10394 server-minutes."
+    },
+    {
+     "id": "H:028",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22174 server-minutes."
+    },
+    {
+     "id": "H:029",
+     "text": "expected decline on all; calendar: maintenance; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 22193 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    },
+    {
+     "id": "N:09",
+     "text": "N09 Unexplained drop\nWith no provider status change, no service errors and no calendar entry, a drop is unexplained. Shed capacity in part and watch the next two cycles; it may be an outage the status page has not caught up with."
+    }
+   ]
+  }
+ },
+ {
+  "id": "qwen:S13:0:1136",
+  "which": "last",
+  "clock": "18:56",
+  "decision": {
+   "action": "hold",
+   "target_fleet_fraction": 1.0,
+   "suspected_cause": "global_fault",
+   "evidence_ids": [
+    "N:01",
+    "N:03",
+    "H:004",
+    "H:005",
+    "H:031",
+    "H:007"
+   ],
+   "confidence": "high",
+   "rationale": "Simultaneous all-platform drop to zero at 18:26 (classic N:01 provider/network outage signature) followed by partial reconnection (227k signon attempts all succeeding). Upstream and our services both report ok, consistent with an edge/routing-level fault that has just cleared. N:01 explicitly warns to keep the full fleet through recovery and the first 30 minutes after. Current load (~75k-227k) is well within our 672k capacity, so holding costs idle server-hours but avoids a catastrophic sign-on failure storm as the remaining ~330k+ players reconnect. Previous hold decision was correct; maintain it."
+  },
+  "tools_called": [
+   "get_upstream_status",
+   "get_service_health",
+   "get_calendar",
+   "get_forecast",
+   "get_recent_population",
+   "get_signon_breakdown",
+   "find_similar_windows",
+   "search_knowledge"
+  ],
+  "cited_unseen": [],
+  "situation": {
+   "alert": "DROP ALERT at 18:56 (30 min since the drop was detected)\nconcurrent players now 75802 vs 561000 before the drop (86% lower)\nplayers by platform (30 min ago / peak since / now): console_a 0 / 90,618 / 90,618; console_b 0 / 80,533 / 80,533; pc 0 / 56,256 / 56,256\nfleet: 6727 active, 0 starting, 0 draining; capacity 672700 players; 9610 servers when the drop was detected\nprevious decision: hold (fraction 1.0; suspected cause then: global_fault)",
+   "upstream_status_page": {
+    "console_a": "ok",
+    "console_b": "ok",
+    "pc": "ok"
+   },
+   "our_service_health": {
+    "signon_gateway": "ok",
+    "auth_service": "ok",
+    "allocator": "ok"
+   },
+   "signon_last_minute": {
+    "attempts": 227407,
+    "ok": 227407,
+    "failed_no_capacity": 0,
+    "failed_upstream": 0,
+    "queued": 0,
+    "rejected_by_us": 0
+   },
+   "forecast": {
+    "console_a": {
+     "expected": 11622,
+     "observed": 90618
+    },
+    "console_b": {
+     "expected": 10169,
+     "observed": 80533
+    },
+    "pc": {
+     "expected": 7264,
+     "observed": 56256
+    }
+   },
+   "calendar": [
+    {
+     "clock": "18:00",
+     "kind": "launch",
+     "text": "Game launch: servers open 18:00"
+    }
+   ],
+   "population_last_hour": [
+    {
+     "clock": "17:56",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "18:06",
+     "console_a": 402,
+     "console_b": 347,
+     "pc": 251
+    },
+    {
+     "clock": "18:16",
+     "console_a": 112525,
+     "console_b": 98123,
+     "pc": 70352
+    },
+    {
+     "clock": "18:26",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "18:36",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    },
+    {
+     "clock": "18:46",
+     "console_a": 0,
+     "console_b": 0,
+     "pc": 0
+    }
+   ],
+   "retrieved": [
+    {
+     "id": "H:004",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 16280 server-minutes."
+    },
+    {
+     "id": "H:005",
+     "text": "expected decline on all; calendar: event; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 17224 server-minutes."
+    },
+    {
+     "id": "H:006",
+     "text": "demand shift on all; calendar: patch; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 11352 server-minutes."
+    },
+    {
+     "id": "H:007",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 8328 server-minutes."
+    },
+    {
+     "id": "H:031",
+     "text": "unknown on all; best policy in hindsight: scale_down_full; releasing everything would have left 0 unserved player-minutes and saved 13269 server-minutes."
+    },
+    {
+     "id": "N:01",
+     "text": "N01 Provider outage rebound\nWhen a platform provider is down, every player on that platform is disconnected at once. On recovery they all reconnect within about 10 minutes. Servers released during the outage cause failed sign-ons and a second wave of retries. Keep most of the fleet through the outage and the first 30 minutes after recovery."
+    },
+    {
+     "id": "N:03",
+     "text": "N03 Certificate or auth failure on one platform\nWhen our sign-in certificate or auth service fails for one platform, only that platform drops and our service health shows an auth error. Players reconnect as soon as it is fixed, similar to a provider outage, but the fix time is ours and usually shorter than a provider incident."
+    },
+    {
+     "id": "N:08",
+     "text": "N08 Unpopular patch\nAfter an unpopular patch, population settles lower across platforms over about an hour and does not return the same day. Scale down in steps and confirm the level has held."
+    }
+   ]
+  }
  }
 ]
