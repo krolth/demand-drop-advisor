@@ -58,7 +58,8 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1
      ],
      "fake": false,
      "models": [
@@ -69,6 +70,10 @@
        "runs": [
         {
          "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
          "regret": 0.0
         }
        ],
@@ -130,12 +135,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 21.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 21.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -191,12 +207,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 1922.4
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 1922.4
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -252,12 +279,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 0.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -313,12 +351,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 19779.8
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 19779.8
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -374,12 +423,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 0.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -435,12 +495,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 0.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -496,12 +567,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 330.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 330.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -557,12 +639,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 16.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 16.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -618,12 +711,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 0.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -679,12 +783,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 2727.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 2727.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -740,12 +855,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 71.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 71.0
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
@@ -801,12 +927,23 @@
     {
      "code": "C",
      "runs": [
-      0,
-      1,
-      2
+      0
      ],
      "fake": false,
      "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 109860.8
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 109860.8
+      },
       {
        "key": "gpt",
        "label": "GPT-5.4 mini \u00b7 API",
