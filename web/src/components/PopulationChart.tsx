@@ -45,7 +45,15 @@ export default function PopulationChart(props: {
       }
       const incidents = run.incidents.filter((inc) => inc.t0 <= t && inc.t_end >= x0).map((inc) => [{ xAxis: Math.max(inc.t0, x0), name: 'drop' }, { xAxis: Math.min(inc.t_end, t) }])
       const marks = [
-        ...scenario.calendar.filter((e) => e.t > x0 && e.t < x1).map((e) => ({ xAxis: e.t, name: e.text, lineStyle: { color: P.accent, opacity: 0.55, type: 'dashed' as const } })),
+        ...calendarMarks(scenario.calendar).filter((e) => e.t > x0 && e.t < x1).map((e) => ({
+          xAxis: e.t, name: e.label,
+          lineStyle: { color: P.ink, opacity: 0.7, width: 1.2, type: 'dashed' as const },
+          // horizontal tag hanging right from the top of the line, so it reads at a glance
+          label: {
+            position: 'end' as const, align: 'left' as const, verticalAlign: 'top' as const, distance: [0, -4],
+            color: P.surface, backgroundColor: P.ink, borderRadius: 4, padding: [3, 7], fontSize: 11, fontWeight: 600 as const,
+          },
+        })),
       ]
       const series: object[] = []
       if (!compare) {
@@ -156,4 +164,18 @@ export default function PopulationChart(props: {
       </div>
     </>
   )
+}
+
+/** Display labels for calendar markers. The raw calendar text is what the agent reads (frozen), so only the chart wording changes here. */
+function calendarMarks(cal: { t: number; clock: string; end: number | null; text: string }[]) {
+  const hhmm = (m: number) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
+  const out: { t: number; label: string }[] = []
+  for (const e of cal) {
+    // "Weekend event: ends 22:00" -> "Weekend event"; "Planned maintenance from 22:00" -> "Planned maintenance"
+    const name = e.text.replace(/ (from|at) \d\d:\d\d$/, '').replace(/:.*$/, '').trim()
+    const starts = e.end != null || e.text !== name
+    out.push({ t: e.t, label: starts ? `${name} starts at ${e.clock}` : `${name} at ${e.clock}` })
+    if (e.end != null) out.push({ t: e.end, label: `${name} ends at ${hhmm(e.end)}` })
+  }
+  return out
 }
