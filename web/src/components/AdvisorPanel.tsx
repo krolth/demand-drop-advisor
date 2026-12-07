@@ -4,7 +4,7 @@ import { ACTION_LABEL, CAUSE_LABEL, TOOL_LABEL, int, pct } from '../format'
 import type { ApproachCode, IndexData, RunData, ScenarioData } from '../types'
 import ApproachGuide from './ApproachGuide'
 
-export default function AdvisorPanel(props: { index: IndexData; scenario: ScenarioData; run: RunData; focus: ApproachCode; compare: boolean; t: number; onSeek: (t: number) => void; label: string }) {
+export default function AdvisorPanel(props: { index: IndexData; scenario: ScenarioData; run: RunData; focus: ApproachCode; compare: boolean; onFocus: (c: ApproachCode) => void; t: number; onSeek: (t: number) => void; label: string }) {
   const { scenario, run, focus, t, onSeek } = props
   const [reveal, setReveal] = useState(false)
   const [pane, setPane] = useState<'decision' | 'guide'>('decision')
@@ -35,7 +35,7 @@ export default function AdvisorPanel(props: { index: IndexData; scenario: Scenar
       </div>
       <div className="adv">
         {showGuide || !d ? (
-          <ApproachGuide index={props.index} focus={focus} compare={props.compare} firstCall={run.decisions.length ? run.decisions[0].clock : null} />
+          <ApproachGuide index={props.index} focus={focus} compare={props.compare} onFocus={props.onFocus} firstCall={run.decisions.length ? run.decisions[0].clock : null} />
         ) : (
           <>
             <div className="adv-top">

@@ -29,7 +29,9 @@ export default function App() {
   const params = useMemo(() => new URLSearchParams(location.search), [])
   const [focus, setFocus] = useState<ApproachCode>(() => (params.get('a') as ApproachCode) ?? 'C')
   const [compare, setCompare] = useState(() => params.get('cmp') === '1')
-  const [view, setView] = useState<'charts' | 'topo'>(() => (params.get('view') === 'topo' ? 'topo' : 'charts'))
+  type View = 'charts' | 'plat' | 'topo'
+  const VIEWS: View[] = ['charts', 'plat', 'topo']
+  const [view, setView] = useState<View>(() => (VIEWS.includes(params.get('view') as View) ? (params.get('view') as View) : 'charts'))
   const [mode, setMode] = useState<Mode>(() => (params.get('theme') === 'dark' ? 'dark' : (localStorage.getItem('dda-theme') as Mode) || 'light'))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
   // approach C: which model and run (null run = that model's median run by full-day regret)
@@ -106,7 +108,7 @@ export default function App() {
 
   useEffect(() => {
     const url = new URL(location.href)
-    if (view === 'topo') url.searchParams.set('view', 'topo')
+    if (view !== 'charts') url.searchParams.set('view', view)
     else url.searchParams.delete('view')
     history.replaceState(null, '', url)
   }, [view])
@@ -122,7 +124,7 @@ export default function App() {
       else if (e.key === 'ArrowLeft') pb.seek(pb.tRef.current - (e.shiftKey ? 10 : 1))
       else if (['1', '2'].includes(e.key)) pb.setSpeed(SPEEDS[Number(e.key) - 1])
       else if (e.key.toLowerCase() === 'c') setCompare((c) => !c)
-      else if (e.key.toLowerCase() === 't') setView((v) => (v === 'charts' ? 'topo' : 'charts'))
+      else if (e.key.toLowerCase() === 't') setView((v) => VIEWS[(VIEWS.indexOf(v) + 1) % VIEWS.length])
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
@@ -176,20 +178,17 @@ export default function App() {
               return (
                 <button
                   key={a.code}
-                  className={focus === a.code && !compare ? 'on' : ''}
+                  className={focus === a.code ? 'on' : ''}
                   disabled={!avail}
                   title={a.label + (avail?.fake ? ' (fake model, dev data)' : '')}
-                  onClick={() => {
-                    setFocus(a.code)
-                    setCompare(false)
-                  }}
+                  onClick={() => setFocus(a.code)}
                 >
                   <span className="swatch" style={{ background: `var(--ap-${a.code})` }} />
                   {a.code} {AP_SHORT[a.code]}
                 </button>
               )
             })}
-            <button className={compare ? 'on' : ''} onClick={() => setCompare((c) => !c)} title="Compare all approaches (C)">
+            <button className={compare ? 'on' : ''} onClick={() => setCompare((c) => !c)} title="Explain all four approaches side by side (c)">
               ⇆ Compare
             </button>
           </div>
@@ -275,14 +274,17 @@ export default function App() {
         <section className="panel stage">
           <div className="tabbar">
             <div className="seg" role="tablist" aria-label="Main view">
-              <button role="tab" aria-selected={view === 'charts'} className={view === 'charts' ? 'on' : ''} onClick={() => setView('charts')} title="Players and sign-ons (t)">
-                Players &amp; sign-ons
+              <button role="tab" aria-selected={view === 'charts'} className={view === 'charts' ? 'on' : ''} onClick={() => setView('charts')} title="Players and every approach's servers (t)">
+                Players &amp; servers
+              </button>
+              <button role="tab" aria-selected={view === 'plat'} className={view === 'plat' ? 'on' : ''} onClick={() => setView('plat')} title="Players split by platform (t)">
+                By platform
               </button>
               <button role="tab" aria-selected={view === 'topo'} className={view === 'topo' ? 'on' : ''} onClick={() => setView('topo')} title="Service topology (t)">
                 Service topology
               </button>
             </div>
-            {view === 'charts' && <span className="tab-sub">{apLabel(focus)}{compare ? ' · comparing all approaches' : ''}</span>}
+            {view !== 'topo' && <span className="tab-sub">{view === 'charts' ? 'click an approach to highlight it' : apLabel(focus)}</span>}
             <span className="spacer" />
             {view === 'topo' && (
               <span className="legend">
@@ -300,7 +302,7 @@ export default function App() {
           ) : (
             <div className="chart-stack">
               <div className="sub">
-                <PopulationChart scenario={scenario} runs={runs} focus={focus} compare={compare} t={pb.t} pps={index.config.players_per_server} />
+                <PopulationChart scenario={scenario} runs={runs} focus={focus} breakdown={view === 'plat'} onFocus={setFocus} t={pb.t} pps={index.config.players_per_server} />
               </div>
               <div className="sub">
                 <SignonChart run={run} t={pb.t} />
@@ -309,7 +311,7 @@ export default function App() {
           )}
         </section>
         <section className="panel">
-          <AdvisorPanel index={index} scenario={scenario} run={run} focus={focus} compare={compare} t={pb.t} onSeek={pb.seek} label={apLabel(focus)} />
+          <AdvisorPanel index={index} scenario={scenario} run={run} focus={focus} compare={compare} onFocus={setFocus} t={pb.t} onSeek={pb.seek} label={apLabel(focus)} />
         </section>
       </div>
 

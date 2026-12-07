@@ -13,7 +13,7 @@ function guide(code: ApproachCode, spinUp: number) {
       return {
         does: 'Scales down right away to what the players still online need. No model.',
         good: 'Players really left: an event ended, a patch, maintenance.',
-        risk: `After an outage players come back, and new servers take ${spinUp} min to start, so some are turned away.`,
+        risk: `After an outage players come back, and new servers take ${spinUp} min to start, so some players are lost.`,
       }
     case 'B':
       return {
@@ -36,7 +36,7 @@ function guide(code: ApproachCode, spinUp: number) {
   }
 }
 
-export default function ApproachGuide(props: { index: IndexData; focus: ApproachCode; compare: boolean; firstCall: string | null }) {
+export default function ApproachGuide(props: { index: IndexData; focus: ApproachCode; compare: boolean; onFocus: (c: ApproachCode) => void; firstCall: string | null }) {
   const { index, focus, compare } = props
   const spinUp = index.config.spin_up_min
   const codes = compare ? index.approaches.map((a) => a.code) : [focus]
@@ -52,7 +52,8 @@ export default function ApproachGuide(props: { index: IndexData; focus: Approach
           const a = index.approaches.find((x) => x.code === code)
           const g = guide(code, spinUp)
           return (
-            <div key={code} className={`guide-card ${code === focus ? 'focus' : ''}`} style={{ borderLeftColor: AP_COL[code] }}>
+            <div key={code} className={`guide-card ${code === focus ? 'focus' : ''} ${compare ? 'clickable' : ''}`} style={{ borderLeftColor: AP_COL[code] }}
+              onClick={compare ? () => props.onFocus(code) : undefined} title={compare ? 'Highlight this approach on the chart' : undefined}>
               <div className="guide-name">
                 <span className="swatch" style={{ background: AP_COL[code] }} />
                 {code} · {a?.label ?? code}
@@ -66,7 +67,7 @@ export default function ApproachGuide(props: { index: IndexData; focus: Approach
           )
         })}
       </div>
-      {!compare && <div className="faint guide-hint">Press <b>Compare</b> to see all four side by side.</div>}
+      <div className="faint guide-hint">{compare ? 'Click a card to highlight that approach on the chart.' : <>Press <b>Compare</b> to see all four side by side.</>}</div>
     </div>
   )
 }

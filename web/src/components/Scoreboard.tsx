@@ -75,7 +75,7 @@ export default function Scoreboard(props: {
               <tr>
                 <th>Approach</th>
                 <th title="Server-minutes paid for so far. The data has no price per server, so this is not in dollars.">Cost <span className="th-unit">server-min ↓</span></th>
-                <th title="Player-minutes when players could not get onto a server">Players turned away <span className="th-unit">player-min ↓</span></th>
+                <th title="Player-minutes lost: players who wanted to play but could not get onto a server">Players lost <span className="th-unit">player-min ↓</span></th>
                 <th title="Full-day extra cost compared with the best fixed policy in hindsight. 0 is best; it can be negative when an advisor beats that fixed policy.">Extra cost vs best <span className="th-unit">full day ↓</span></th>
               </tr>
             </thead>

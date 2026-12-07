@@ -245,6 +245,10 @@ button { font: inherit; color: inherit; }
 .legend span { display: inline-flex; align-items: center; gap: 5px; }
 .legend .line { width: 14px; height: 0; border-top: 2px solid; display: inline-block; }
 .legend .line.dashed { border-top-style: dashed; }
+.legend-btn { display: inline-flex; align-items: center; gap: 5px; font: inherit; color: var(--ink-3); background: none; border: 1px solid transparent; border-radius: 6px; padding: 2px 6px; cursor: pointer; }
+.legend-btn:hover { color: var(--ink); background: var(--raised); }
+.legend-btn.on { color: var(--ink); font-weight: 600; border-color: var(--border); background: var(--panel); }
+.legend-btn.on .line { border-top-width: 3px; }
 
 /* ---------- scoreboard ---------- */
 .score-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -368,6 +372,9 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px s
   .topbar .seg button { padding-left: 8px; padding-right: 8px; }
   .main { grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); }
   .tabbar .legend .faint { display: none; }
+  .legend { gap: 8px; }
+  .legend .ap-long, .panel-head .legend > .faint { display: none; }
+  .legend-btn { padding: 2px 4px; }
 }
 
 /* ---------- agent model / run picker ---------- */
@@ -388,6 +395,8 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px s
 .guide-cards.grid { display: grid; grid-template-columns: 1fr 1fr; }
 .guide-card { border: 1px solid var(--border); border-left: 3px solid; border-radius: 8px; padding: 9px 12px; background: var(--panel); display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
 .guide-card.focus { background: var(--accent-soft); }
+.guide-card.clickable { cursor: pointer; transition: border-color .12s; }
+.guide-card.clickable:hover { border-color: var(--accent-ring); }
 .guide-name { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--ink); font-size: 13px; }
 .guide-rows { display: grid; grid-template-columns: max-content 1fr; column-gap: 10px; row-gap: 4px; align-items: baseline; }
 .guide-does { color: var(--ink); }

@@ -9,11 +9,13 @@ export default function PopulationChart(props: {
   scenario: ScenarioData
   runs: Partial<Record<ApproachCode, RunData>>
   focus: ApproachCode
-  compare: boolean
+  /** true: stacked players per platform with the focused approach's capacity; false: players plus every approach's capacity */
+  breakdown: boolean
+  onFocus?: (c: ApproachCode) => void
   t: number
   pps: number
 }) {
-  const { scenario, runs, focus, compare, t, pps } = props
+  const { scenario, runs, focus, breakdown, t, pps } = props
   const { el, chart } = useEChart()
   const P = usePalette()
   const PCOL = P.platform
@@ -56,7 +58,7 @@ export default function PopulationChart(props: {
         })),
       ]
       const series: object[] = []
-      if (!compare) {
+      if (breakdown) {
         PLATFORMS.forEach((p, k) =>
           series.push({
             name: PLATFORM_LABEL[p], type: 'line', stack: 'pop', symbol: 'none', smooth: false, data: xs(run.series[`pop_${p}`]),
@@ -74,12 +76,15 @@ export default function PopulationChart(props: {
           data: xs(run.series.pop_console_a.map((_, k) => PLATFORMS.reduce((a, p) => a + run.series[`pop_${p}`][k], 0))),
           lineStyle: { width: 1, color: P.ink3 }, itemStyle: { color: P.ink3 }, areaStyle: { color: P.ink3, opacity: 0.14 }, z: 2,
         })
-        codes.forEach((code) =>
+        // the selected approach pops; the others stay visible but faded, like a Grafana series highlight
+        codes.forEach((code) => {
+          const on = code === focus
           series.push({
             name: `Capacity ${AP_NAME[code]}`, type: 'line', step: 'end', symbol: 'none', data: xs(runs[code]!.series.active, (v) => v * pps),
-            lineStyle: { width: 2, color: APCOL[code], type: code === 'H' ? 'dashed' : 'solid' }, itemStyle: { color: APCOL[code] }, z: 4,
-          }),
-        )
+            lineStyle: { width: on ? 3 : 1.5, opacity: on ? 1 : 0.35, color: APCOL[code], type: code === 'H' ? 'dashed' : 'solid' },
+            itemStyle: { color: APCOL[code] }, z: on ? 6 : 4,
+          })
+        })
       }
       series.push({
         name: 'Typical day (forecast)', type: 'line', symbol: 'none', data: static_.forecast.filter(([k]) => k >= x0 && k <= x1),
@@ -133,32 +138,34 @@ export default function PopulationChart(props: {
         pending.current = null
       }
     }
-  }, [t, run, runs, compare, focus, scenario, static_, chart, pps, codes, P, PCOL, APCOL])
+  }, [t, run, runs, breakdown, focus, scenario, static_, chart, pps, codes, P, PCOL, APCOL])
 
   return (
     <>
       <div className="panel-head">
-        <span className="title">Concurrent players</span>
+        <span className="title">{breakdown ? 'Players by platform' : 'Players and servers'}</span>
         <span className="spacer" />
         <span className="legend">
-          {!compare ? (
+          {breakdown ? (
             <>
               {PLATFORMS.map((p) => (
                 <span key={p}><i className="swatch" style={{ background: PCOL[p] }} />{PLATFORM_LABEL[p]}</span>
               ))}
-              <span><i className="line" style={{ borderColor: 'var(--ink)' }} />capacity</span>
+              <span><i className="line" style={{ borderColor: 'var(--ink)' }} />capacity · {AP_NAME[focus]}</span>
             </>
           ) : (
             <>
-              <span title={`Players under ${AP_NAME[focus]}`}><i className="swatch" style={{ background: 'var(--ink-3)', opacity: 0.4 }} />players</span>
-              <span className="faint">capacity:</span>
+              <span title={`Players online under ${AP_NAME[focus]}`}><i className="swatch" style={{ background: 'var(--ink-3)', opacity: 0.4 }} />players</span>
+              <span className="faint">servers:</span>
               {codes.map((c) => (
-                <span key={c} title={`Capacity under ${AP_NAME[c]}`}><i className={`line ${c === 'H' ? 'dashed' : ''}`} style={{ borderColor: APCOL[c] }} />{c}</span>
+                <button key={c} className={`legend-btn ${c === focus ? 'on' : ''}`} onClick={() => props.onFocus?.(c)} title={`Highlight ${AP_NAME[c]}: server capacity, players and decisions`}>
+                  <i className={`line ${c === 'H' ? 'dashed' : ''}`} style={{ borderColor: APCOL[c] }} />{c}<span className="ap-long">{AP_NAME[c].slice(1)}</span>
+                </button>
               ))}
             </>
           )}
           <span><i className="line dashed" style={{ borderColor: 'var(--ink-3)' }} />typical day</span>
-          <span><i className="swatch" style={{ background: 'var(--critical)', opacity: 0.3 }} />{compare ? 'drop' : 'drop detected'}</span>
+          <span><i className="swatch" style={{ background: 'var(--critical)', opacity: 0.3 }} />drop</span>
         </span>
       </div>
       <div className="panel-body">
