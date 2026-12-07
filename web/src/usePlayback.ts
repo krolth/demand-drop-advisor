@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 
-export const SPEEDS = [1, 10, 60] as const // sim-minutes per real second
+export const SPEEDS = [1, 10] as const // sim-minutes per real second
 
 /** Replay clock. `tRef` holds fractional sim-minutes (read it in animation loops); `t` is the integer minute for React. */
 export function usePlayback(duration: number) {

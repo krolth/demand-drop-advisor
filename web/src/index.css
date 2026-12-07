@@ -255,6 +255,9 @@ button { font: inherit; color: inherit; }
 .score-table th:first-child, .score-table td:first-child { text-align: left; }
 .score-table td { padding: 8px 12px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
 .score-table tr.focus td { background: var(--accent-soft); }
+.score-table .th-unit { display: block; margin-top: 2px; font-size: 9.5px; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 400; }
+.panel-head .score-tabs { text-transform: none; letter-spacing: 0; }
+.panel-head .score-tabs button { font-size: 12px; padding: 3px 10px; }
 .score-table tr { cursor: pointer; }
 .score-table tr:hover td { background: var(--raised); }
 .bar-cell { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }

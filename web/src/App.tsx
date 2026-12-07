@@ -111,7 +111,7 @@ export default function App() {
     history.replaceState(null, '', url)
   }, [view])
 
-  // keyboard: space play/pause, arrows step, 1/2/3 speed, c compare, t tab
+  // keyboard: space play/pause, arrows step, 1/2 speed, c compare, t tab
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if ((e.target as HTMLElement)?.tagName === 'SELECT') return
@@ -120,7 +120,7 @@ export default function App() {
         pb.setPlaying((p) => !p)
       } else if (e.key === 'ArrowRight') pb.seek(pb.tRef.current + (e.shiftKey ? 10 : 1))
       else if (e.key === 'ArrowLeft') pb.seek(pb.tRef.current - (e.shiftKey ? 10 : 1))
-      else if (['1', '2', '3'].includes(e.key)) pb.setSpeed(SPEEDS[Number(e.key) - 1])
+      else if (['1', '2'].includes(e.key)) pb.setSpeed(SPEEDS[Number(e.key) - 1])
       else if (e.key.toLowerCase() === 'c') setCompare((c) => !c)
       else if (e.key.toLowerCase() === 't') setView((v) => (v === 'charts' ? 'topo' : 'charts'))
     }

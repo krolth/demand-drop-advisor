@@ -51,7 +51,7 @@ export default function PopulationChart(props: {
           // horizontal tag hanging right from the top of the line, so it reads at a glance
           label: {
             position: 'end' as const, align: 'left' as const, verticalAlign: 'top' as const, distance: [0, -4],
-            color: P.surface, backgroundColor: P.ink, borderRadius: 4, padding: [3, 7], fontSize: 11, fontWeight: 600 as const,
+            color: P.ink, backgroundColor: P.surface, borderColor: P.ink, borderWidth: 1.2, borderRadius: 4, padding: [3, 7], fontSize: 11, fontWeight: 600 as const,
           },
         })),
       ]
@@ -88,9 +88,11 @@ export default function PopulationChart(props: {
         markLine: {
           silent: true, symbol: 'none', animation: false,
           label: { color: P.ink2, fontSize: 10, formatter: '{b}', position: 'insideEndTop' },
-          data: [...marks, { xAxis: t, name: clock(t), lineStyle: { color: P.accent, width: 1.5, type: 'solid' as const }, label: { color: P.accent, position: 'end' as const } }],
+          data: [{ xAxis: t, name: clock(t), lineStyle: { color: P.accent, width: 1.5, type: 'solid' as const }, label: { color: P.accent, position: 'end' as const } }],
         },
       })
+      // calendar tags on their own top layer so drop shading and the now-line never cover the text
+      series.push({ name: 'calendar', type: 'line', data: [], silent: true, z: 10, zlevel: 1, markLine: { silent: true, symbol: 'none', animation: false, label: { formatter: '{b}' }, data: marks } })
       c.setOption(
         {
           animation: false,
