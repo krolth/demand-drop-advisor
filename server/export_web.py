@@ -2,6 +2,9 @@
 
     python -m server.export_web            # reads runs/ (and runs_fake/ for approaches with no real run)
 
+Approach C can come from several models; each has its own runs folder (MODELS). The site opens each model on its
+median run by full-day regret, so no run is cherry-picked, and shows the mean of all its runs beside it.
+
 The website never computes or types a result: every number it shows comes from these files, which come from
 traces written by `python -m evals.runner`. Runs read from runs_fake/ are marked fake and the site shows a banner.
 """
@@ -21,6 +24,8 @@ ROOT = Path(__file__).resolve().parents[1]
 APPROACHES = [("A", "A_rules", "Rule-based autoscaler"), ("B", "B_forecast", "Statistical forecast"),
               ("C", "C_agent", "ReAct agent"), ("H", "H_always_hold", "Always hold (reference)")]
 P = C.PLATFORMS
+# (key, label, runs folder relative to the repo) for approach C; the first is the default on the site
+MODELS = [("qwen", "Qwen 3.8 27B · local", "runs"), ("gpt", "GPT-5.4 mini · API", "runs_openai")]
 
 
 def _changes(values: list) -> list:
@@ -69,6 +74,44 @@ def _compact(rec: dict, fake: bool) -> dict:
             "incidents": rec.get("incidents", []), "totals": rec.get("totals", {}), "score": rec.get("score")}
 
 
+def _load_ok(f: Path, sc) -> dict | None:
+    rec = json.loads(f.read_text())
+    if rec.get("error") or not rec.get("ticks"):
+        return None
+    if rec.get("scenario_fingerprint") != sc.fingerprint():
+        print(f"skip stale trace {f.name}: scenario changed since it was written")
+        return None
+    return rec
+
+
+def _export_c(sc, sdir: Path, runs: Path, fake_runs: Path) -> dict | None:
+    """Write C_<model>_<run>.json for every model with real runs; fall back to the fake model if none has any."""
+    w = str(C.DEFAULT_W)
+    models = []
+    sources = [(k, label, (ROOT / d) if d != "runs" else runs, False) for k, label, d in MODELS]
+    for key, label, src, fake in sources + [("fake", "Scripted fake model", fake_runs, True)]:
+        if fake and models:
+            break  # real runs exist: never mix in the fake model
+        recs = [r for f in sorted(src.glob(f"{sc.id}__C_agent__*.json")) if (r := _load_ok(f, sc))]
+        if not recs:
+            continue
+        rows = []
+        for rec in recs:
+            comp = _compact(rec, fake)
+            comp["model"] = {"key": key, "label": label, **({"llm": rec["llm"]} if rec.get("llm") else {})}
+            (sdir / f"C_{key}_{comp['run']}.json").write_text(json.dumps(comp, separators=(",", ":")))
+            reg = (rec.get("score") or {}).get("regret", {}).get(w)
+            rows.append({"run": comp["run"], "regret": reg})
+        scored = sorted((r for r in rows if r["regret"] is not None), key=lambda r: (r["regret"], r["run"]))
+        median = scored[(len(scored) - 1) // 2]["run"] if scored else rows[0]["run"]
+        mean = round(sum(r["regret"] for r in scored) / len(scored), 1) if scored else None
+        models.append({"key": key, "label": label, "fake": fake, "runs": sorted(rows, key=lambda r: r["run"]),
+                       "median_run": median, "mean_regret": mean})
+    if not models:
+        return None
+    return {"code": "C", "runs": [r["run"] for r in models[0]["runs"]], "fake": models[0]["fake"], "models": models}
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", default=str(ROOT / "runs"))
@@ -88,6 +131,12 @@ def main(argv: list[str] | None = None) -> int:
         sdir.mkdir()
         available = []
         for code, name, _ in APPROACHES:
+            if code == "C":
+                entry = _export_c(sc, sdir, runs, fake_runs)
+                if entry:
+                    available.append(entry)
+                    n_files += sum(len(m["runs"]) for m in entry["models"])
+                continue
             for src, fake in ((runs, False), (fake_runs, True)):
                 files = sorted(src.glob(f"{sc.id}__{name}__*.json"))
                 if not files:

@@ -1,5 +1,6 @@
 import { compact, int } from '../format'
 import type { ApproachCode, IndexData, RunData, ScenarioData } from '../types'
+import type { CPick } from '../data'
 
 const AP_COL: Record<ApproachCode, string> = { A: 'var(--ap-A)', B: 'var(--ap-B)', C: 'var(--ap-C)', H: 'var(--ap-H)' }
 
@@ -10,6 +11,7 @@ export default function Scoreboard(props: {
   runs: Partial<Record<ApproachCode, RunData>>
   focus: ApproachCode
   compare: boolean
+  cPick: CPick | null
   t: number
   onFocus: (c: ApproachCode) => void
 }) {
@@ -59,6 +61,7 @@ export default function Scoreboard(props: {
                   <span className="ap-name">
                     <span className="swatch" style={{ background: AP_COL[r.code] }} />
                     {r.code} · {r.label}
+                    {r.code === 'C' && props.cPick && <span className="faint" style={{ fontWeight: 400 }}>· {props.cPick.model.label} · run {props.cPick.run + 1}</span>}
                     {r.fake && <span className="tag fake">FAKE</span>}
                   </span>
                 </td>
@@ -77,6 +80,9 @@ export default function Scoreboard(props: {
                 <td className="mono" title={r.fake ? 'Fake-model runs are plumbing checks; no score is shown' : undefined}>
                   {r.fake || r.regret == null ? <span className="faint">—</span> : int(r.regret)}
                   {!r.fake && r.regret != null && r.regret === bestRegret && <span className="tag best" style={{ marginLeft: 6 }}>LOWEST</span>}
+                  {r.code === 'C' && !r.fake && props.cPick && props.cPick.model.runs.length > 1 && props.cPick.model.mean_regret != null && (
+                    <span className="faint" style={{ marginLeft: 6, fontSize: 11 }} title="Mean full-day regret over all of this model's runs">avg of {props.cPick.model.runs.length}: {int(props.cPick.model.mean_regret)}</span>
+                  )}
                 </td>
                 <td>{r.code === 'C' ? (r.fake || r.cause == null ? <span className="faint">—</span> : r.cause ? <span className="verdict-ok">✓ yes</span> : <span className="verdict-bad">✗ no</span>) : <span className="faint">n/a</span>}</td>
                 <td className="mono">{r.nd}</td>

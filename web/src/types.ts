@@ -72,6 +72,17 @@ export interface RunData {
   incidents: Incident[]
   totals: { server_minutes: number; unserved_player_minutes: number; n_decisions: number; n_incidents: number; peak_fleet: number }
   score: Score | null
+  model?: { key: string; label: string; llm?: Record<string, string> }
+}
+
+/** One model behind approach C, with every run's full-day regret (from the logged score). */
+export interface CModel {
+  key: string
+  label: string
+  fake: boolean
+  runs: { run: number; regret: number | null }[]
+  median_run: number
+  mean_regret: number | null
 }
 
 export interface ScenarioData {
@@ -108,6 +119,6 @@ export interface IndexData {
     title: string
     caption: string
     viz: boolean
-    approaches: { code: ApproachCode; runs: number[]; fake: boolean }[]
+    approaches: { code: ApproachCode; runs: number[]; fake: boolean; models?: CModel[] }[]
   }[]
 }

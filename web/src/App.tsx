@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { loadIndex, loadScenario } from './data'
+import { loadC, loadIndex, loadScenario, pickC, type CPick } from './data'
 import { clock } from './format'
 import type { ApproachCode, IndexData, RunData, ScenarioData } from './types'
 import { SPEEDS, usePlayback } from './usePlayback'
@@ -32,6 +32,10 @@ export default function App() {
   const [view, setView] = useState<'charts' | 'topo'>(() => (params.get('view') === 'topo' ? 'topo' : 'charts'))
   const [mode, setMode] = useState<Mode>(() => (params.get('theme') === 'dark' ? 'dark' : (localStorage.getItem('dda-theme') as Mode) || 'light'))
   const [loaded, setLoaded] = useState<Loaded | null>(null)
+  // approach C: which model and run (null run = that model's median run by full-day regret)
+  const [cModel, setCModel] = useState<string | null>(() => params.get('m'))
+  const [cRun, setCRun] = useState<number | null>(() => (params.get('r') != null ? Number(params.get('r')) : null))
+  const [cPick, setCPick] = useState<CPick | null>(null)
   const [error, setError] = useState<string | null>(null)
   const firstLoad = useRef(true)
   const pb = usePlayback(loaded?.scenario.duration ?? 1440)
@@ -50,9 +54,12 @@ export default function App() {
     let cancelled = false
     const first = firstLoad.current
     pb.setPlaying(false)
-    loadScenario(index, scenarioId)
+    const pick = pickC(index, scenarioId, cModel, first ? cRun : null)
+    if (!first) setCRun(null) // a new scenario opens on the median run
+    loadScenario(index, scenarioId, pick)
       .then((l) => {
         if (cancelled) return
+        setCPick(pick)
         setLoaded(l)
         if (!l.runs[focus]) setFocus((Object.keys(l.runs)[0] as ApproachCode) ?? 'A')
         const tq = params.get('t')
@@ -69,6 +76,33 @@ export default function App() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [index, scenarioId])
+
+  // switching model or run swaps only C's data and keeps the playback position
+  useEffect(() => {
+    if (!index || !loaded) return
+    const pick = pickC(index, scenarioId, cModel, cRun)
+    if (!pick || (cPick && pick.model.key === cPick.model.key && pick.run === cPick.run)) return
+    let cancelled = false
+    loadC(scenarioId, pick)
+      .then((run) => {
+        if (cancelled) return
+        setCPick(pick)
+        setLoaded((l) => (l ? { ...l, runs: { ...l.runs, C: run } } : l))
+      })
+      .catch((e) => setError(String(e)))
+    return () => {
+      cancelled = true
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cModel, cRun])
+
+  useEffect(() => {
+    const url = new URL(location.href)
+    if (cPick) url.searchParams.set('m', cPick.model.key)
+    if (cRun != null) url.searchParams.set('r', String(cRun))
+    else url.searchParams.delete('r')
+    history.replaceState(null, '', url)
+  }, [cPick, cRun])
 
   useEffect(() => {
     const url = new URL(location.href)
@@ -98,6 +132,8 @@ export default function App() {
   const run = loaded?.runs[focus] ?? null
   const fakeCodes = useMemo(() => (scenMeta?.approaches ?? []).filter((a) => a.fake).map((a) => a.code), [scenMeta])
   const showFakeBanner = run?.fake || (compare && fakeCodes.length > 0)
+  const cModels = scenMeta?.approaches.find((a) => a.code === 'C')?.models ?? []
+  const apLabel = (code: ApproachCode) => (index?.approaches.find((a) => a.code === code)?.label ?? code) + (code === 'C' && cPick ? ` · ${cPick.model.label}` : '')
 
   if (error) return <div className="loading">Could not load replay data: {error}. Run <code>python -m server.export_web</code>.</div>
   if (!index || !loaded || !run || !scenMeta) return <div className="loading">Loading replay…</div>
@@ -198,6 +234,32 @@ export default function App() {
         <span className="caption-id">{scenario.id}</span>
         <span style={{ fontWeight: 600 }}>{scenario.title}</span>
         <span className="caption-text">— {scenario.caption}</span>
+        {cPick && cModels.length > 0 && (
+          <div className="cpick" title="Which model drives approach C, and which of its runs is replayed. Each model opens on its median run (by full-day regret), so nothing is cherry-picked.">
+            <span className="cpick-label">Agent C</span>
+            <div className="seg">
+              {cModels.map((m) => (
+                <button key={m.key} className={m.key === cPick.model.key ? 'on' : ''} onClick={() => { setCModel(m.key); setCRun(null) }}>
+                  {m.label}{m.fake ? ' (fake)' : ''}
+                </button>
+              ))}
+            </div>
+            {cPick.model.runs.length > 1 && (
+              <>
+                <span className="cpick-label">run</span>
+                <div className="seg">
+                  {cPick.model.runs.map((r) => (
+                    <button key={r.run} className={r.run === cPick.run ? 'on' : ''} onClick={() => setCRun(r.run)}
+                      title={`Run ${r.run + 1}: full-day regret ${r.regret == null ? 'n/a' : Math.round(r.regret).toLocaleString()}${r.run === cPick.model.median_run ? ' (median run)' : ''}`}>
+                      {r.run + 1}
+                      {r.run === cPick.model.median_run && <span className="med">median</span>}
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+          </div>
+        )}
         {showFakeBanner && (
           <span className="banner" title={run.banner ?? ''}>
             ⚠ DEV DATA, NOT EVALUATION RESULTS · approach C uses a scripted fake model
@@ -220,7 +282,7 @@ export default function App() {
                 Service topology
               </button>
             </div>
-            <span className="tab-sub">{index.approaches.find((a) => a.code === focus)?.label}{compare && view === 'charts' ? ' · comparing all approaches' : ''}</span>
+            <span className="tab-sub">{apLabel(focus)}{compare && view === 'charts' ? ' · comparing all approaches' : ''}</span>
             <span className="spacer" />
             {view === 'topo' && (
               <span className="legend">
@@ -247,7 +309,7 @@ export default function App() {
           )}
         </section>
         <section className="panel">
-          <AdvisorPanel scenario={scenario} run={run} focus={focus} t={pb.t} onSeek={pb.seek} label={index.approaches.find((a) => a.code === focus)?.label ?? focus} />
+          <AdvisorPanel scenario={scenario} run={run} focus={focus} t={pb.t} onSeek={pb.seek} label={apLabel(focus)} />
         </section>
       </div>
 
@@ -258,6 +320,7 @@ export default function App() {
           runs={runs}
           focus={focus}
           compare={compare}
+          cPick={cPick}
           t={pb.t}
           onFocus={(c) => {
             setFocus(c)

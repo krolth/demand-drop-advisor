@@ -60,7 +60,43 @@
      "runs": [
       0
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 0.0
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
     },
     {
      "code": "H",
@@ -94,9 +130,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 41.0
+        },
+        {
+         "run": 1,
+         "regret": 1028.0
+        },
+        {
+         "run": 2,
+         "regret": 23.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 364.0
+      }
+     ]
     },
     {
      "code": "H",
@@ -130,9 +191,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 1.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 0.3
+      }
+     ]
     },
     {
      "code": "H",
@@ -166,9 +252,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 2503.0
+        },
+        {
+         "run": 1,
+         "regret": 1693.0
+        },
+        {
+         "run": 2,
+         "regret": 1020.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 1738.7
+      }
+     ]
     },
     {
      "code": "H",
@@ -202,9 +313,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 1020.0
+        },
+        {
+         "run": 1,
+         "regret": 1533.0
+        },
+        {
+         "run": 2,
+         "regret": 17739.8
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 6764.3
+      }
+     ]
     },
     {
      "code": "H",
@@ -238,9 +374,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
     },
     {
      "code": "H",
@@ -274,9 +435,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
     },
     {
      "code": "H",
@@ -310,9 +496,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
     },
     {
      "code": "H",
@@ -346,9 +557,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
     },
     {
      "code": "H",
@@ -382,9 +618,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 261.0
+        },
+        {
+         "run": 1,
+         "regret": 252.0
+        },
+        {
+         "run": 2,
+         "regret": 362.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 291.7
+      }
+     ]
     },
     {
      "code": "H",
@@ -418,9 +679,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 41801.4
+        },
+        {
+         "run": 1,
+         "regret": 41800.4
+        },
+        {
+         "run": 2,
+         "regret": 41800.4
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 41800.7
+      }
+     ]
     },
     {
      "code": "H",
@@ -454,9 +740,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 169.0
+        },
+        {
+         "run": 1,
+         "regret": 176.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 115.0
+      }
+     ]
     },
     {
      "code": "H",
@@ -490,9 +801,34 @@
     {
      "code": "C",
      "runs": [
-      0
+      0,
+      1,
+      2
      ],
-     "fake": true
+     "fake": false,
+     "models": [
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 659655.6
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 650045.6
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 436567.1
+      }
+     ]
     },
     {
      "code": "H",
