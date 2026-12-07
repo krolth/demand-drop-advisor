@@ -255,12 +255,15 @@ class Simulation:
                   prev: Decision | None) -> Snapshot:
         t = self.t
         change = {}
+        window = {}
         for p in C.PLATFORMS:
             now_v = self.pop[p][t - 1] if t >= 1 else 0.0
             then_v = self.pop[p][max(0, t - 31)] if t >= 1 else 0.0
-            change[p] = round((now_v - then_v) / then_v * 100, 1) if then_v > 1 else 0.0
+            # None = this platform had ~0 players 30 min ago (e.g. launch), where a percentage is meaningless
+            change[p] = round((now_v - then_v) / then_v * 100, 1) if then_v > 1 else (None if now_v > 1 else 0.0)
+            window[p] = [round(then_v), round(max(self.pop[p][max(0, t - 31):t] or [0.0])), round(now_v)]
         return Snapshot(t=t, clock=clock(t), minutes_since_trigger=t - inc.t0, drop_pct=round((1 - smooth_now / ref) * 100, 1),
-                        reference_players=round(ref), observed_players=round(smooth_now), change_30m_pct=change,
+                        reference_players=round(ref), observed_players=round(smooth_now), change_30m_pct=change, pop_30m=window,
                         fleet_active=active, fleet_starting=len(starting), fleet_draining=len(draining),
                         fleet_capacity_players=active * C.PLAYERS_PER_SERVER, fleet_at_trigger=inc.fleet_at_trigger,
                         previous_decision=prev)

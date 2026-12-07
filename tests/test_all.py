@@ -170,3 +170,26 @@ def test_web_export_contract(tmp_path):
     scen = json.loads((out / "S13" / "scenario.json").read_text())
     assert all(set(e) == {"t", "type", "platform"} for e in scen["events"])  # outage kind (= hidden cause) not exported
     assert scen["oracle"]["best"][str(C.DEFAULT_W)]["policy"]
+
+
+def test_launch_snapshot_shows_peak_not_bare_zero_change():
+    from sim.engine import Simulation
+    from sim.tools import SimTools
+
+    class Grab:
+        name = "grab"
+        def __init__(self):
+            self.snaps = []
+            self.last_meta = {}
+        def decide(self, snap, tools):
+            from sim.schema import Decision
+            self.snaps.append(snap)
+            return Decision(action="hold", target_fleet_fraction=1.0, suspected_cause="unknown", confidence="low", rationale="test", evidence_ids=[])
+
+    sc = next(s for s in all_scenarios() if s.id == "S13")
+    g = Grab()
+    Simulation(sc, g, SimTools).run()
+    first = g.snaps[0]
+    # launch: empty 30 min before, a big peak in between; the snapshot must show that, not a bare "+0%"
+    assert all(w[0] == 0 and w[1] > 10_000 for w in first.pop_30m.values()), first.pop_30m
+    assert "peak since" in first.as_text()

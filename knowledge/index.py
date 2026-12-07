@@ -30,6 +30,11 @@ class Retriever:
         self.store = Chroma(collection_name=f"dda_{abs(hash(embeddings_kind)) % 10**6}", embedding_function=get_embeddings(embeddings_kind))
         self.store.add_documents(docs, ids=[d.metadata["id"] for d in docs])
 
-    def search(self, query: str, k: int = 4) -> list[dict]:
+    def search(self, query: str, k: int = 4, kind: str | None = None) -> list[dict]:
+        hits = self.store.similarity_search_with_score(query, k=k, filter={"kind": kind} if kind else None)
         return [{"id": d.metadata["id"], "kind": d.metadata["kind"], "text": d.page_content, "distance": round(float(s), 4)}
-                for d, s in self.store.similarity_search_with_score(query, k=k)]
+                for d, s in hits]
+
+    def search_both(self, query: str, notes: int = 3, drops: int = 2) -> list[dict]:
+        """Ops notes and past drops searched separately: 36 templated past-drop narratives otherwise crowd out the 10 notes."""
+        return self.search(query, notes, "ops_note") + self.search(query, drops, "past_drop")

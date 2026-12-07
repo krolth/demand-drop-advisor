@@ -22,7 +22,7 @@ export interface DecisionRec {
     drop_pct: number
     observed_players: number
     reference_players: number
-    change_30m_pct: Record<string, number>
+    change_30m_pct: Record<string, number | null>
     minutes_since_trigger: number
     fleet_at_trigger: number
   }

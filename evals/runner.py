@@ -45,6 +45,9 @@ def run_one(sc, code: str, run_idx: int, fake: bool, out_dir: Path, orc: dict) -
     adv = make_advisor(code, fake)
     rec = {"scenario_id": sc.id, "approach": adv.name, "run": run_idx, "fake": fake, "banner": BANNER if fake else None,
            "scenario_fingerprint": sc.fingerprint(), "config_fingerprint": C.config_fingerprint(), "error": None}
+    if code == "C" and not fake:
+        from advisors.llm import describe
+        rec["llm"] = describe()
     try:
         run = Simulation(sc, adv, SimTools).run()
         rec.update(run.to_json())

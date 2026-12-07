@@ -4,6 +4,7 @@
           shared words, not meaning, so never report retrieval results measured with it.
   openai  OpenAI text-embedding-3-small (needs OPENAI_API_KEY and langchain-openai).
   local   BAAI/bge-small-en-v1.5 via sentence-transformers (downloads the model once; free).
+  ollama  nomic-embed-text served by a local Ollama (override with OLLAMA_EMBED_MODEL). Free, offline.
 
 The openai and local adapters are written but were not exercised in the build sandbox (no
 network to those services). First real run is where they get verified.
@@ -36,6 +37,21 @@ class HashEmbeddings(Embeddings):
         return self._embed(text)
 
 
+class NomicOllamaEmbeddings(Embeddings):
+    """nomic-embed-text expects task prefixes; without them document and query vectors are less comparable."""
+
+    def __init__(self, model: str) -> None:
+        from langchain_ollama import OllamaEmbeddings
+        self.inner = OllamaEmbeddings(model=model, base_url=os.getenv("OLLAMA_BASE_URL") or None)
+        self.prefix = model.startswith("nomic-embed")
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        return self.inner.embed_documents([f"search_document: {t}" if self.prefix else t for t in texts])
+
+    def embed_query(self, text: str) -> list[float]:
+        return self.inner.embed_query(f"search_query: {text}" if self.prefix else text)
+
+
 def get_embeddings(kind: str | None = None) -> Embeddings:
     kind = (kind or os.getenv("EMBEDDINGS", "local")).lower()
     if kind == "hash":
@@ -46,4 +62,6 @@ def get_embeddings(kind: str | None = None) -> Embeddings:
     if kind == "local":
         from langchain_huggingface import HuggingFaceEmbeddings
         return HuggingFaceEmbeddings(model_name="BAAI/bge-small-en-v1.5")
-    raise ValueError(f"unknown EMBEDDINGS value {kind!r} (use hash, openai, or local)")
+    if kind == "ollama":
+        return NomicOllamaEmbeddings(os.getenv("OLLAMA_EMBED_MODEL", "nomic-embed-text"))
+    raise ValueError(f"unknown EMBEDDINGS value {kind!r} (use hash, openai, local or ollama)")

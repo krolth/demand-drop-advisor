@@ -109,8 +109,8 @@ def make_tools(sim_tools, retriever) -> list[StructuredTool]:
         wrap(lambda **_: similar(), "find_similar_windows", "Past drops with matching observable features, with what worked best in hindsight (ids H:nnn)."),
     ]
     if retriever is not None:
-        tools.append(wrap(lambda query, k=4: retriever.search(query, k), "search_knowledge",
-                          "Search ops notes (N:nn) and past-drop narratives (H:nnn) by text.", Search))
+        tools.append(wrap(lambda query, k=4: retriever.search_both(query), "search_knowledge",
+                          "Search by text: returns the 3 closest ops notes (N:nn) and the 2 closest past-drop narratives (H:nnn).", Search))
     return tools
 
 

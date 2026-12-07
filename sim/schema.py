@@ -50,7 +50,8 @@ class Snapshot(BaseModel):
     drop_pct: float                       # drop of smoothed concurrent players vs the reference level
     reference_players: int
     observed_players: int
-    change_30m_pct: dict[str, float]      # per platform, % change over the last 30 minutes
+    change_30m_pct: dict[str, float | None]  # per platform, % change over the last 30 minutes; None = was ~0 then
+    pop_30m: dict[str, list[int]] = {}       # per platform [players 30 min ago, peak since then, now]
     fleet_active: int
     fleet_starting: int
     fleet_draining: int
@@ -59,11 +60,17 @@ class Snapshot(BaseModel):
     previous_decision: Decision | None
 
     def as_text(self) -> str:
-        ch = ", ".join(f"{p} {v:+.0f}%" for p, v in self.change_30m_pct.items())
+        ch = ", ".join(f"{p} {v:+.0f}%" if v is not None else f"{p} up from ~0 (was empty 30 min ago)" for p, v in self.change_30m_pct.items())
+        pw = "; ".join(f"{p} {a:,} / {m:,} / {n:,}" for p, (a, m, n) in self.pop_30m.items())
         prev = (f"previous decision: {self.previous_decision.action.value} "
                 f"(fraction {self.previous_decision.target_fleet_fraction})" if self.previous_decision else "previous decision: none (first look)")
-        return (f"DROP ALERT at {self.clock} ({self.minutes_since_trigger} min since the drop was detected)\n"
-                f"concurrent players now {self.observed_players} vs {self.reference_players} before the drop ({self.drop_pct:.0f}% lower)\n"
-                f"change over the last 30 min by platform: {ch}\n"
-                f"fleet: {self.fleet_active} active, {self.fleet_starting} starting, {self.fleet_draining} draining; "
-                f"capacity {self.fleet_capacity_players} players; {self.fleet_at_trigger} servers when the drop was detected\n{prev}")
+        lines = [
+            f"DROP ALERT at {self.clock} ({self.minutes_since_trigger} min since the drop was detected)",
+            f"concurrent players now {self.observed_players} vs {self.reference_players} before the drop ({self.drop_pct:.0f}% lower)",
+        ]
+        # then/peak/now says more than a percentage (a launch reads +0% from empty to empty); % only for old snapshots
+        lines.append(f"players by platform (30 min ago / peak since / now): {pw}" if pw else f"change over the last 30 min by platform: {ch}")
+        lines.append(f"fleet: {self.fleet_active} active, {self.fleet_starting} starting, {self.fleet_draining} draining; "
+                     f"capacity {self.fleet_capacity_players} players; {self.fleet_at_trigger} servers when the drop was detected")
+        lines.append(prev)
+        return "\n".join(lines)
