@@ -309,7 +309,7 @@ export default function App() {
           )}
         </section>
         <section className="panel">
-          <AdvisorPanel scenario={scenario} run={run} focus={focus} t={pb.t} onSeek={pb.seek} label={apLabel(focus)} />
+          <AdvisorPanel index={index} scenario={scenario} run={run} focus={focus} compare={compare} t={pb.t} onSeek={pb.seek} label={apLabel(focus)} />
         </section>
       </div>
 

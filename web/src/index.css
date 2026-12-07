@@ -377,3 +377,25 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px s
 .cpick .med { margin-left: 5px; font-size: 9.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--t-accent); }
 .cpick + .banner { margin-left: 10px; }
 .caption-row .caption-text { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* ---------- approach guide (advisor panel, "How it works") ---------- */
+.panel-head .panel-tabs { text-transform: none; letter-spacing: 0; }
+.panel-head .panel-tabs button { font-size: 12px; padding: 3px 10px; }
+.guide { display: flex; flex-direction: column; gap: 10px; }
+.guide-lead { margin: 0; line-height: 1.55; color: var(--ink-2); }
+.guide-lead b { color: var(--ink); }
+.guide-cards { display: flex; flex-direction: column; gap: 8px; }
+.guide-cards.grid { display: grid; grid-template-columns: 1fr 1fr; }
+.guide-card { border: 1px solid var(--border); border-left: 3px solid; border-radius: 8px; padding: 9px 12px; background: var(--panel); display: flex; flex-direction: column; gap: 6px; font-size: 12.5px; line-height: 1.45; color: var(--ink-2); }
+.guide-card.focus { background: var(--accent-soft); }
+.guide-name { display: flex; align-items: center; gap: 7px; font-weight: 600; color: var(--ink); font-size: 13px; }
+.guide-rows { display: grid; grid-template-columns: max-content 1fr; column-gap: 10px; row-gap: 4px; align-items: baseline; }
+.guide-does { color: var(--ink); }
+.guide-k { font-size: 10px; letter-spacing: 0.07em; text-transform: uppercase; color: var(--ink-3); white-space: nowrap; }
+.guide-k.ok { color: var(--good); }
+.guide-k.bad { color: var(--t-bad, var(--critical)); }
+/* in the 2x2 compare grid, labels sit above their text so the columns stay readable */
+.guide-cards.grid .guide-rows { grid-template-columns: 1fr; row-gap: 1px; }
+.guide-cards.grid .guide-k:not(:first-child) { margin-top: 4px; }
+.guide-cards.grid .guide-card { font-size: 12px; }
+.guide-hint { font-size: 11.5px; }

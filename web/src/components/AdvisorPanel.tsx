@@ -1,31 +1,41 @@
 import { useEffect, useState } from 'react'
 import { decisionAt, incidentAt } from '../data'
 import { ACTION_LABEL, CAUSE_LABEL, TOOL_LABEL, int, pct } from '../format'
-import type { ApproachCode, RunData, ScenarioData } from '../types'
+import type { ApproachCode, IndexData, RunData, ScenarioData } from '../types'
+import ApproachGuide from './ApproachGuide'
 
-export default function AdvisorPanel(props: { scenario: ScenarioData; run: RunData; focus: ApproachCode; t: number; onSeek: (t: number) => void; label: string }) {
+export default function AdvisorPanel(props: { index: IndexData; scenario: ScenarioData; run: RunData; focus: ApproachCode; compare: boolean; t: number; onSeek: (t: number) => void; label: string }) {
   const { scenario, run, focus, t, onSeek } = props
   const [reveal, setReveal] = useState(false)
+  const [pane, setPane] = useState<'decision' | 'guide'>('decision')
   useEffect(() => setReveal(false), [scenario.id])
   const dec = decisionAt(run, t)
   const inc = incidentAt(run, t)
   const d = dec?.rec
   const fakeRationale = run.fake && d?.decision.rationale.includes('FAKE')
+  // with no decision yet there is nothing to show but the guide; once there is one, the tab decides
+  const showGuide = !d || pane === 'guide'
+  // a new drop starting brings the decision back to the front
+  const incT0 = inc?.t0 ?? null
+  useEffect(() => { if (incT0 != null) setPane('decision') }, [incT0])
 
   return (
     <>
       <div className="panel-head">
         <span className="title">Advisor</span>
-        <span className="sub">· {props.label}</span>
+        {d ? (
+          <div className="seg panel-tabs" role="tablist" aria-label="Advisor view">
+            <button role="tab" aria-selected={!showGuide} className={!showGuide ? 'on' : ''} onClick={() => setPane('decision')}>Decision</button>
+            <button role="tab" aria-selected={showGuide} className={showGuide ? 'on' : ''} onClick={() => setPane('guide')}>How it works</button>
+          </div>
+        ) : null}
+        {!d && <span className="sub">· {props.compare ? 'all approaches' : props.label}</span>}
         <span className="spacer" />
         {inc ? <span className="chip live">drop detected {inc.clock0} · {t - inc.t0} min</span> : <span className="chip">no drop in progress</span>}
       </div>
       <div className="adv">
-        {!d ? (
-          <div className="muted" style={{ lineHeight: 1.55 }}>
-            The advisor is asked only when concurrent players fall below 85% of their 30-minute peak, then every 10 minutes until the drop ends.
-            {run.decisions.length ? <> First call at <b className="mono" style={{ color: 'var(--ink)' }}>{run.decisions[0].clock}</b>.</> : ' No drop is detected in this run.'}
-          </div>
+        {showGuide || !d ? (
+          <ApproachGuide index={props.index} focus={focus} compare={props.compare} firstCall={run.decisions.length ? run.decisions[0].clock : null} />
         ) : (
           <>
             <div className="adv-top">
@@ -74,9 +84,6 @@ export default function AdvisorPanel(props: { scenario: ScenarioData; run: RunDa
                   <span className="tool final">decision</span>
                 </div>
               </div>
-            )}
-            {focus !== 'C' && (
-              <div className="faint" style={{ fontSize: 11 }}>{focus === 'A' ? 'Rule: players fell, so release servers. No model, no retrieval.' : focus === 'B' ? 'Seasonal forecast with a threshold and a 30-minute grace window. No model.' : 'Reference policy: never scale down during a drop.'}</div>
             )}
           </>
         )}
