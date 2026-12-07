@@ -16,7 +16,7 @@ export default function AdvisorPanel(props: { scenario: ScenarioData; run: RunDa
     <>
       <div className="panel-head">
         <span className="title">Advisor</span>
-        <span>· {props.label}</span>
+        <span className="sub">· {props.label}</span>
         <span className="spacer" />
         {inc ? <span className="chip live">drop detected {inc.clock0} · {t - inc.t0} min</span> : <span className="chip">no drop in progress</span>}
       </div>

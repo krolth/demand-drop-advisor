@@ -38,7 +38,8 @@ export default function Timeline({ scenario, run, t, onSeek }: { scenario: Scena
       ctx.fillStyle = P.grid
       ctx.fillRect(xx, top, 1, H - top - bot)
       ctx.fillStyle = P.ink3
-      if (h < 24) ctx.fillText(clock(h * 60), xx, H - 3)
+      ctx.textAlign = h === 0 ? 'left' : 'center'
+      if (h < 24) ctx.fillText(clock(h * 60), h === 0 ? xx + 2 : xx, H - 3)
     }
     // incidents
     for (const inc of run.incidents) {

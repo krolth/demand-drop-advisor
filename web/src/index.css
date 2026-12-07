@@ -143,6 +143,8 @@ button { font: inherit; color: inherit; }
 }
 .panel-head .title { color: var(--ink); font-weight: 600; }
 .panel-head .spacer { flex: 1; }
+.panel-head > span { white-space: nowrap; }
+.panel-head .sub { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
 .panel-body { flex: 1; min-height: 0; position: relative; }
 
 /* ---------- top bar ---------- */
@@ -267,7 +269,7 @@ button { font: inherit; color: inherit; }
 .score-foot { padding: 8px 14px 10px; font-size: 11px; color: var(--ink-3); display: flex; gap: 14px; flex-wrap: wrap; }
 
 /* ---------- advisor ---------- */
-.adv { padding: 4px 14px 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto; height: 100%; }
+.adv { padding: 4px 14px 12px; display: flex; flex-direction: column; gap: 10px; overflow: auto; flex: 1; min-height: 0; }
 .adv-top { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .action-pill {
   font-family: var(--mono); font-weight: 700; font-size: 15px; letter-spacing: 0.04em; padding: 6px 12px; border-radius: 9px;
@@ -344,7 +346,7 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px s
 /* ---------- tabbed stage ---------- */
 .tabbar { display: flex; align-items: center; gap: 12px; padding: 10px 14px 6px; font-size: 11px; color: var(--ink-2); }
 .tabbar .seg button { font-size: 12.5px; font-weight: 600; padding: 6px 14px; }
-.tabbar .tab-sub { letter-spacing: 0.09em; text-transform: uppercase; }
+.tabbar .tab-sub { letter-spacing: 0.09em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .tabbar .spacer { flex: 1; }
 .chart-stack { flex: 1; min-height: 0; display: grid; grid-template-rows: minmax(0, 1.45fr) minmax(0, 1fr); }
 .chart-stack .sub { display: flex; flex-direction: column; min-height: 0; position: relative; }
@@ -362,6 +364,7 @@ kbd { font-family: var(--mono); font-size: 10px; padding: 1px 5px; border: 1px s
   .brand-name { display: none; }
   .topbar .seg button { padding-left: 8px; padding-right: 8px; }
   .main { grid-template-columns: minmax(0, 1.4fr) minmax(320px, 1fr); }
+  .tabbar .legend .faint { display: none; }
 }
 
 /* ---------- agent model / run picker ---------- */

@@ -282,7 +282,7 @@ export default function App() {
                 Service topology
               </button>
             </div>
-            <span className="tab-sub">{apLabel(focus)}{compare && view === 'charts' ? ' · comparing all approaches' : ''}</span>
+            {view === 'charts' && <span className="tab-sub">{apLabel(focus)}{compare ? ' · comparing all approaches' : ''}</span>}
             <span className="spacer" />
             {view === 'topo' && (
               <span className="legend">
