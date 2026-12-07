@@ -138,7 +138,8 @@ class Simulation:
 
             applied_decision = None
             if query and inc is not None:
-                snap = self._snapshot(inc, smooth_now, ref, active, starting, draining, last_decision)
+                # compare with the level recorded when the drop was detected; the rolling 30-min peak forgets it during long outages
+                snap = self._snapshot(inc, smooth_now, inc.ref_level, active, starting, draining, last_decision)
                 t_call = time.perf_counter()
                 decision = self.advisor.decide(snap, self.tools)
                 meta = dict(getattr(self.advisor, "last_meta", {}) or {})

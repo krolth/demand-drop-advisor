@@ -193,3 +193,26 @@ def test_launch_snapshot_shows_peak_not_bare_zero_change():
     # launch: empty 30 min before, a big peak in between; the snapshot must show that, not a bare "+0%"
     assert all(w[0] == 0 and w[1] > 10_000 for w in first.pop_30m.values()), first.pop_30m
     assert "peak since" in first.as_text()
+
+
+def test_snapshot_reference_is_pre_drop_level_during_long_outage():
+    """S05: 40 min at zero must not make the alert claim players are 'back to the pre-drop level'."""
+    from sim.engine import Simulation
+    from sim.schema import Decision
+    from sim.tools import SimTools
+
+    class Grab:
+        name = "grab"
+        last_meta = {}
+        def __init__(self):
+            self.snaps = []
+        def decide(self, snap, tools):
+            self.snaps.append(snap)
+            return Decision(action="hold", target_fleet_fraction=1.0, suspected_cause="unknown", confidence="low", rationale="t", evidence_ids=[])
+
+    g = Grab()
+    Simulation(get_scenario("S05"), g, SimTools).run()
+    refs = {s.reference_players for s in g.snaps}
+    assert len(refs) == 1, refs                      # one incident, one fixed pre-drop level
+    late = [s for s in g.snaps if s.minutes_since_trigger >= 40]
+    assert late and late[0].observed_players < 0.5 * late[0].reference_players, (late[0].observed_players, late[0].reference_players)
