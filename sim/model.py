@@ -122,6 +122,10 @@ class Scenario:
     def down(self, platform: str, t: int) -> bool:
         return any(o.covers(platform, t) for o in self.outages)
 
+    def ours_down(self, platform: str, t: int) -> bool:
+        """True when OUR service blocks this platform (our gateway/auth answers 503), not the provider."""
+        return any(o.covers(platform, t) and o.kind.startswith("ours") for o in self.outages)
+
     def upstream_status(self, platform: str, t: int) -> str:
         """What a provider status page would say: lags reality by UPSTREAM_LAG_MIN at both ends."""
         for o in self.outages:

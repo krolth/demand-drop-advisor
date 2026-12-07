@@ -46,8 +46,10 @@ class SimTools:
         if t < 1:
             return {}
         i = t - 1
+        # attempts/ok/failed count sign-ons our allocator handled; requests our own failing gateway or auth
+        # answered with 503 never reach it, but our logs see them, so they are reported separately
         return {"attempts": round(self.sim.attempts[i]), "ok": round(self.sim.ok[i]), "failed_no_capacity": round(self.sim.failed_cap[i]),
-                "queued_retrying": round(self.sim.queued[i])}
+                "queued_retrying": round(self.sim.queued[i]), "rejected_by_our_services_503": round(self.sim.rejected_ours[i])}
 
     def get_recent_population(self, minutes: int = 60) -> list[dict]:
         t = self._t()

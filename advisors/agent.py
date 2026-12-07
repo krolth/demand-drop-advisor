@@ -116,7 +116,7 @@ def make_tools(sim_tools, retriever) -> list[StructuredTool]:
         wrap(lambda **_: sim_tools.get_service_health(), "get_service_health", "Health of our own services."),
         wrap(lambda **_: sim_tools.get_calendar(), "get_calendar", "Events, maintenance and holidays near now."),
         wrap(lambda **_: sim_tools.get_forecast(), "get_forecast", "Typical-day expectation vs observed players; does not know holidays."),
-        wrap(lambda **_: sim_tools.get_signon_breakdown(), "get_signon_breakdown", "Last minute of sign-on attempts, successes and failures."),
+        wrap(lambda **_: sim_tools.get_signon_breakdown(), "get_signon_breakdown", "Last minute of sign-ons: attempts, successes, capacity failures, retries, and requests our own failing services rejected with 503."),
         wrap(lambda **_: sim_tools.get_recent_population(60), "get_recent_population", "Players per platform over the last hour."),
         wrap(lambda **_: similar(), "find_similar_windows", "Past drops with matching observable features, with what worked best in hindsight (ids H:nnn)."),
     ]

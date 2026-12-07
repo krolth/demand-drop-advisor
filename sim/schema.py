@@ -28,7 +28,13 @@ class Cause(str, Enum):
 class Decision(BaseModel):
     action: Action = Field(description="hold = keep the fleet as it is; scale_down_partial = shrink to target_fleet_fraction of the fleet at the time of the drop; scale_down_full = shrink to what current demand needs plus headroom.")
     target_fleet_fraction: float = Field(description="1.0 for hold; 0.5 to 0.95 for scale_down_partial; 0.0 for scale_down_full.")
-    suspected_cause: Cause = Field(description="Your best guess at why players dropped; use unknown if the data cannot tell.")
+    suspected_cause: Cause = Field(description=(
+        "Your best guess at why players dropped. expected_decline = a normal or scheduled dip (time of day, an event ending, "
+        "announced maintenance); provider_outage = a platform provider's own network is down (their status page, not our services); "
+        "platform_fault = OUR service failing for ONE platform (e.g. our certificate or auth for that platform); "
+        "global_fault = OUR service failing for ALL platforms at once (e.g. our sign-on gateway); "
+        "demand_shift = players genuinely leaving and settling lower (e.g. after an unpopular patch); "
+        "unknown = the data cannot tell."))
     evidence_ids: list[str] = Field(description="Ids copied exactly from tool output that support the decision, e.g. H:012 (a past drop) or N:03 (an ops note). Only ids that appeared in tool output.")
     confidence: Literal["low", "medium", "high"]
     rationale: str = Field(description="Two to four sentences: what you think is happening and why this action costs least.")
@@ -63,7 +69,8 @@ class Snapshot(BaseModel):
         ch = ", ".join(f"{p} {v:+.0f}%" if v is not None else f"{p} up from ~0 (was empty 30 min ago)" for p, v in self.change_30m_pct.items())
         pw = "; ".join(f"{p} {a:,} / {m:,} / {n:,}" for p, (a, m, n) in self.pop_30m.items())
         prev = (f"previous decision: {self.previous_decision.action.value} "
-                f"(fraction {self.previous_decision.target_fleet_fraction})" if self.previous_decision else "previous decision: none (first look)")
+                f"(fraction {self.previous_decision.target_fleet_fraction}; suspected cause then: {self.previous_decision.suspected_cause.value})"
+                if self.previous_decision else "previous decision: none (first look)")
         lines = [
             f"DROP ALERT at {self.clock} ({self.minutes_since_trigger} min since the drop was detected)",
             f"concurrent players now {self.observed_players} vs {self.reference_players} before the drop ({self.drop_pct:.0f}% lower)",

@@ -69,6 +69,7 @@ class Simulation:
         self.ok: list[float] = []
         self.failed_cap: list[float] = []
         self.queued: list[float] = []
+        self.rejected_ours: list[float] = []   # sign-ons that reached us and got 503 from our own failing service
         self.active_h: list[int] = []
         self.starting_h: list[int] = []
         self.draining_h: list[int] = []
@@ -203,6 +204,7 @@ class Simulation:
             self.ok.append(admitted)
             self.failed_cap.append(failed_cap)
             self.queued.append(q)
+            self.rejected_ours.append(sum(blocked_p[p] for p in P if sc.ours_down(p, t)))
             self.active_h.append(active)
             self.starting_h.append(len(starting))
             self.draining_h.append(len(draining))
@@ -213,7 +215,8 @@ class Simulation:
                     "t": t, "clock": clock(t),
                     "population": {p: round(N[p]) for p in P},
                     "signon": {"attempts": round(A), "ok": round(admitted), "failed_no_capacity": round(failed_cap),
-                               "failed_upstream": round(blocked), "queued": round(q)},
+                               "failed_upstream": round(blocked), "queued": round(q),
+                               "rejected_by_us": round(self.rejected_ours[-1])},
                     "signon_by_platform": {p: {"attempts": round(att[p]), "ok": round(att[p] * admitted / A) if A > 0 else 0,
                                                "blocked": round(blocked_p[p])} for p in P},
                     "service_health": sc.service_health(t),
