@@ -208,7 +208,7 @@ const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[
 async function init(){const r=await fetch('api/items');const d=await r.json();items=d.items;labels=d.labels.labels||{};const f=items.findIndex(i=>!labels[i.id]);cur=f<0?0:f;render()}
 function list(){const n=items.filter(i=>labels[i.id]).length;document.getElementById('prog').textContent=`${n} of ${items.length} labelled`;
  document.getElementById('progbar').style.width=(100*n/items.length)+'%';
- document.getElementById('list').innerHTML=items.map((it,i)=>`<div class="item ${i===cur?'cur':''}" onclick="go(${i})"><span>Item ${i+1} · ${it.clock}</span>${labels[it.id]?'<span class="done">done</span>':'<span class="todo">to do</span>'}</div>`).join('')}
+ document.getElementById('list').innerHTML=items.map((it,i)=>`<div class="item ${i===cur?'cur':''}" onclick="go(${i})"><span>Item ${i+1} · ${it.clock} <span style="font-size:11px;color:${it.which==='first'?'#dc3c3d':'#6a4ce2'}">${it.which}</span></span>${labels[it.id]?'<span class="done">done</span>':'<span class="todo">to do</span>'}</div>`).join('')}
 function go(i){cur=i;render();document.getElementById('main').scrollTop=0}
 function table(rows,cols){return `<table><tr>${cols.map(c=>`<th>${c}</th>`).join('')}</tr>${rows.map(r=>`<tr>${cols.map(c=>`<td>${esc(r[c]??'')}</td>`).join('')}</tr>`).join('')}</table>`}
 function render(){list();const it=items[cur],s=it.situation,d=it.decision,L=labels[it.id]||{};
@@ -216,7 +216,7 @@ function render(){list();const it=items[cur],s=it.situation,d=it.decision,L=labe
  const plats=Object.keys(s.forecast);
  document.getElementById('main').innerHTML=`
  <div class="grid">
-  <div class="card" style="grid-column:1/-1"><h2>Item ${cur+1} · ${it.which==='first'?'first call of this drop':'last call of this drop'} · ${it.clock}</h2><pre>${esc(s.alert)}</pre></div>
+  <div class="card" style="grid-column:1/-1"><h2>Item ${cur+1} · ${it.clock} · <span style="color:${it.which==='first'?'#dc3c3d':'#6a4ce2'}">${it.which==='first'?'FIRST decision in this drop (made the minute it was detected)':`LAST decision in this drop (${it.chart.t-it.chart.trigger} min after it was detected)`}</span></h2><pre>${esc(s.alert)}</pre></div>
   <div class="card" style="grid-column:1/-1"><div class="chead"><h2>Players by platform, up to this decision</h2>${legend(it.chart)}</div><div class="chart" id="chart">${chartSvg(it.chart)}<div class="tip" id="tip"></div></div></div>
   <div class="card"><h2>What the tools showed</h2><div class="kv">
    <b>Provider status pages</b><span>${plats.map(p=>`${p}: <span class="${s.upstream_status_page[p]==='ok'?'':'bad'}">${s.upstream_status_page[p]}</span>`).join(' · ')}</span>
