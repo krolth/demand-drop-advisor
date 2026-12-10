@@ -1,0 +1,1105 @@
+{
+ "config": {
+  "players_per_server": 100,
+  "spin_up_min": 8,
+  "max_starts_per_min": 400,
+  "default_w": 0.5,
+  "sensitivity_w": [
+   0.05,
+   0.2,
+   0.5,
+   2.0
+  ],
+  "config_fingerprint": "21c39c402682"
+ },
+ "approaches": [
+  {
+   "code": "A",
+   "name": "A_rules",
+   "label": "Rule-based autoscaler"
+  },
+  {
+   "code": "B",
+   "name": "B_forecast",
+   "label": "Statistical forecast"
+  },
+  {
+   "code": "C",
+   "name": "C_agent",
+   "label": "ReAct agent"
+  },
+  {
+   "code": "H",
+   "name": "H_always_hold",
+   "label": "Always hold (reference)"
+  }
+ ],
+ "scenarios": [
+  {
+   "id": "S01",
+   "title": "Ordinary day",
+   "caption": "Normal daily rhythm, no incident.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S02",
+   "title": "Event ends",
+   "caption": "A weekend event ends at 22:00 and players leave together.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 21.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 7.0
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 41.0
+        },
+        {
+         "run": 1,
+         "regret": 1028.0
+        },
+        {
+         "run": 2,
+         "regret": 23.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 364.0
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S03",
+   "title": "Certificate failure on one platform",
+   "caption": "console_a sign-in certificate fails for 70 minutes; players return after the fix.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 1922.4
+        },
+        {
+         "run": 1,
+         "regret": 1922.4
+        },
+        {
+         "run": 2,
+         "regret": -242.7
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 1200.7
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 1.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 0.3
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S04",
+   "title": "Provider outage with rebound",
+   "caption": "console_a's network provider is down for 75 minutes; everyone returns at once.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 1190.0
+        },
+        {
+         "run": 2,
+         "regret": 340.0
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 510.0
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 2503.0
+        },
+        {
+         "run": 1,
+         "regret": 1693.0
+        },
+        {
+         "run": 2,
+         "regret": 1020.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 1738.7
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S05",
+   "title": "Our sign-on gateway fails",
+   "caption": "Our own gateway rejects sign-ons on every platform for 40 minutes.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 19779.8
+        },
+        {
+         "run": 1,
+         "regret": 19779.8
+        },
+        {
+         "run": 2,
+         "regret": 16719.8
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 18759.8
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 1020.0
+        },
+        {
+         "run": 1,
+         "regret": 1533.0
+        },
+        {
+         "run": 2,
+         "regret": 17739.8
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 6764.3
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S06",
+   "title": "Winter break",
+   "caption": "School holidays: more players all day, longer evenings.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S07",
+   "title": "Short provider blip",
+   "caption": "console_b's provider drops for 15 minutes.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 683.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 227.7
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S08",
+   "title": "Long provider outage",
+   "caption": "console_b's provider is down for 100 minutes during peak.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 330.0
+        },
+        {
+         "run": 1,
+         "regret": 170.0
+        },
+        {
+         "run": 2,
+         "regret": 510.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 336.7
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S09",
+   "title": "Players leave after a patch",
+   "caption": "A patch is unpopular; every platform settles 30% lower over an hour.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 16.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 7.0
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 7.7
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S10",
+   "title": "Planned maintenance",
+   "caption": "Announced maintenance window; servers are expected to empty.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 0.0
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 0.0
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 261.0
+        },
+        {
+         "run": 1,
+         "regret": 252.0
+        },
+        {
+         "run": 2,
+         "regret": 362.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 291.7
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S11",
+   "title": "Two providers fail together",
+   "caption": "Both console providers are down for 60 minutes.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 2727.0
+        },
+        {
+         "run": 1,
+         "regret": 3005.7
+        },
+        {
+         "run": 2,
+         "regret": 3350.7
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 3027.8
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 41801.4
+        },
+        {
+         "run": 1,
+         "regret": 41800.4
+        },
+        {
+         "run": 2,
+         "regret": 41800.4
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 41800.7
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S12",
+   "title": "Unexplained drop",
+   "caption": "A 25% fall on every platform with no outage, no event and no error.",
+   "viz": false,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 71.0
+        },
+        {
+         "run": 1,
+         "regret": 1.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 1,
+       "mean_regret": 24.0
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 169.0
+        },
+        {
+         "run": 1,
+         "regret": 176.0
+        },
+        {
+         "run": 2,
+         "regret": 0.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 115.0
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  },
+  {
+   "id": "S13",
+   "title": "Launch day",
+   "caption": "Doors open at 18:00 to about 1M players; our sign-on gateway fails under load from 18:25 to 18:55.",
+   "viz": true,
+   "approaches": [
+    {
+     "code": "A",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "B",
+     "runs": [
+      0
+     ],
+     "fake": false
+    },
+    {
+     "code": "C",
+     "runs": [
+      0,
+      1,
+      2
+     ],
+     "fake": false,
+     "models": [
+      {
+       "key": "qwen",
+       "label": "Qwen 3.8 27B \u00b7 local",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 109860.8
+        },
+        {
+         "run": 1,
+         "regret": 723081.6
+        },
+        {
+         "run": 2,
+         "regret": 73790.0
+        }
+       ],
+       "median_run": 0,
+       "mean_regret": 302244.1
+      },
+      {
+       "key": "gpt",
+       "label": "GPT-5.4 mini \u00b7 API",
+       "fake": false,
+       "runs": [
+        {
+         "run": 0,
+         "regret": 659655.6
+        },
+        {
+         "run": 1,
+         "regret": 0.0
+        },
+        {
+         "run": 2,
+         "regret": 650045.6
+        }
+       ],
+       "median_run": 2,
+       "mean_regret": 436567.1
+      }
+     ]
+    },
+    {
+     "code": "H",
+     "runs": [
+      0
+     ],
+     "fake": false
+    }
+   ]
+  }
+ ]
+}
