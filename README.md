@@ -60,8 +60,10 @@ flowchart LR
 ## 2. How it is scored
 
 - **Cost of a day:** J = server-minutes + W × unserved player-minutes.
-  - W = 0.5 was chosen before any results: a waiting player is assumed to be worth 50 × the 1/100 server-minute that hosting them costs.
-  - Every result is also reported at W = 0.05, 0.2 and 2.0.
+  - An *unserved player-minute* is one player who wanted to play and could not (failed sign-on, queue) for one minute.
+  - **W, the waiting-player weight,** says how much that costs, in server-minutes. It is a business judgement: how much does an unhappy player matter compared with an idle server?
+  - W = 0.5 was chosen before any results: one player waiting one minute costs as much as half a server for a minute. A server hosts 100 players, so a waiting player counts 50 × what hosting a playing one costs.
+  - Every result is also reported at W = 0.05 (players cheap, saving servers wins), 0.2 and 2.0 (players expensive, never make anyone wait).
 - **Hindsight oracle:** the best of 7 constant policies (hold, partial 0.9 / 0.8 / 0.7 / 0.6 / 0.5, full), each run on the same day.
 - **Regret** = an approach's J minus the oracle's J; lower is better. Regret can be **negative**, because an adaptive advisor can beat every *constant* policy.
 - **Normalised regret** = regret / oracle J. The launch-day scenario (S13, about 1M players) costs about 30 × the others, so raw totals are dominated by it. The summary uses the mean normalised regret across the 13 scenarios.
@@ -136,8 +138,8 @@ S01 and S06 never trigger a drop, so no advisor is asked; they confirm that noth
 
 1. **At the default weight, Qwen beats both baselines in every run; GPT beats the plain autoscaler but usually not the forecast baseline.**
    - Mean normalised regret: Qwen 0.58–1.24% (all 3 runs below B), GPT 1.17–2.04% (1 of 3 runs below B), against 1.43% for the forecast baseline and 8.16% for the plain autoscaler.
-   - The conclusion depends on W. When unserved players are cheap (W = 0.05), the plain autoscaler is best (0.57%), because releasing everything is nearly free.
-   - When players are expensive (W = 2.0), B is best (1.59%), and GPT falls well behind (5.0–7.3%) because of one systematic failure (point 2).
+   - The conclusion depends on W, the waiting-player weight (section 2): how much one player who can't get in for a minute costs, in server-minutes. When waiting players are cheap (W = 0.05), the plain autoscaler is best (0.57%), because releasing everything is nearly free.
+   - When waiting players are expensive (W = 2.0), B is best (1.59%), and GPT falls well behind (5.0–7.3%) because of one systematic failure (point 2).
 2. **GPT fails the same way every time on S11 (two providers down together).**
    - At 20:01, the first look, the status pages still say "ok", because they lag reality by 2 minutes.
    - All three GPT runs read "status ok, services ok" as *not an outage*, answered "unknown" and released everything. The players returned an hour later to a shrunken fleet: regret 41,800 in every run.

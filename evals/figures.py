@@ -97,7 +97,7 @@ tr.mrow th,tr.mrow td{{border-top:14px solid #fff}} td.mean .v{{font-size:15px}}
 .foot{{color:{INK3};font-size:12px;margin-top:12px;line-height:1.5}}
 </style></head><body><div class="wrap">
 <h1>Extra cost compared with the best fixed policy in hindsight (lower is better)</h1>
-<div class="sub">% above the cheapest of 7 fixed policies on the same day (lower is better; W = 0.5). Agent columns show the mean of 3 runs, with the range underneath when runs differ.</div>
+<div class="sub">% above the cheapest of 7 fixed policies on the same day. Cost = servers paid + 0.5 × player-minutes of people who could not get in (W = 0.5). Agent columns show the mean of 3 runs, with the range underneath when runs differ.</div>
 <div class="legend">{legend}<span class="lg">★ outlined = best in the row</span></div>
 <table><tr><th></th>{th}</tr>{body}
 <tr class="mrow"><th class="r"><b>Average extra cost, all 13 days</b><div class="cause">lower is better</div></th>{mrow}</tr></table>
