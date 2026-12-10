@@ -136,14 +136,14 @@ S01 and S06 never trigger a drop, so no advisor is asked; they confirm that noth
 
 ## 4. What the results say
 
-1. **At the default weight, Qwen beats both baselines in every run; GPT beats the plain autoscaler but usually not the forecast baseline.**
-   - Mean normalised regret: Qwen 0.58–1.24% (all 3 runs below B), GPT 1.17–2.04% (1 of 3 runs below B), against 1.43% for the forecast baseline and 8.16% for the plain autoscaler.
+1. **At the default weight, Qwen beats both baselines in every run; GPT beats the plain autoscaler (A) but usually not the forecast baseline (B).**
+   - Mean normalised regret: Qwen 0.58–1.24% (all 3 runs below the forecast baseline), GPT 1.17–2.04% (1 of 3 runs below it), against 1.43% for the forecast baseline (B) and 8.16% for the plain autoscaler (A).
    - The conclusion depends on W, the waiting-player weight (section 2): how much one player who can't get in for a minute costs, in server-minutes. When waiting players are cheap (W = 0.05), the plain autoscaler is best (0.57%), because releasing everything is nearly free.
-   - When waiting players are expensive (W = 2.0), B is best (1.59%), and GPT falls well behind (5.0–7.3%) because of one systematic failure (point 2).
+   - When waiting players are expensive (W = 2.0), the forecast baseline (B) is best (1.59%), and GPT falls well behind (5.0–7.3%) because of one systematic failure (point 2).
 2. **GPT fails the same way every time on S11 (two providers down together).**
    - At 20:01, the first look, the status pages still say "ok", because they lag reality by 2 minutes.
    - All three GPT runs read "status ok, services ok" as *not an outage*, answered "unknown" and released everything. The players returned an hour later to a shrunken fleet: regret 41,800 in every run.
-   - Qwen saw the same screen and reasoned that *both consoles going to exactly 0 at the same minute while PC is untouched* looks like a shared provider failure. It kept 85–90% (regret 2,727–3,351, better than B's 4,028).
+   - Qwen saw the same screen and reasoned that *both consoles going to exactly 0 at the same minute while PC is untouched* looks like a shared provider failure. It kept 85–90% (regret 2,727–3,351, better than the forecast baseline's 4,028).
    - The lag was not hidden: the status tool's own description says it lags about 2 minutes, and runbook RB:02 describes exactly this case. But retrieval never returned RB:02 in any of the three GPT runs on S11 (it matched RB:01, RB:03, RB:08 and RB:09 instead), and GPT did not act on the tool's warning.
 3. **Both agents can release at the worst moment: the minute an outage ends.**
    - In S05, our own gateway is down from 20:00 to 20:40. Qwen held correctly through the outage. Then at 20:41, the first look after the fix, it released everything (run 1), just as players rushed back: 31,302 unserved player-minutes.
@@ -237,7 +237,7 @@ The lesson for the write-up is that LLM evaluation needs several runs: one good 
   - The runbooks were written by the author, who knew which scenarios exist.
   - The postmortems state the best policy in hindsight, so a correct match nearly gives away the answer.
   - A real knowledge base would be noisier.
-- **B's partial fraction (0.8) equals one oracle candidate**, and was chosen before running. It is a strong baseline, not a strawman.
+- **The forecast baseline's (B) partial fraction (0.8) equals one oracle candidate**, and was chosen before running. It is a strong baseline, not a strawman.
 - **Cause accuracy counts only the first decision of each drop.** Later decisions are judged through regret.
 - **The oracle is the best *constant* policy.** An adaptive policy can do better, hence negative regret.
 - **Shared mechanics:** scale-up, cooldown and the drop detector are identical for all approaches; only the scale-down posture during a drop differs.
