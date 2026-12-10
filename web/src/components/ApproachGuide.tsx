@@ -23,7 +23,7 @@ function guide(code: ApproachCode, spinUp: number) {
       }
     case 'C':
       return {
-        does: 'An LLM checks provider status, our service health, the event calendar, the forecast, player counts, sign-on errors, similar past drops and ops notes. Then it holds or scales down, and names the cause.',
+        does: 'An LLM checks provider status, our service health, the event calendar, the forecast, player counts, sign-on errors, similar past drops (postmortems, PM) and runbooks (RB). Then it holds or scales down, and names the cause.',
         good: 'The evidence points to a clear cause.',
         risk: 'Costs tokens and seconds per call, and can misread evidence.',
       }

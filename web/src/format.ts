@@ -39,6 +39,11 @@ export const TOOL_LABEL: Record<string, string> = {
   get_forecast: 'forecast',
   get_signon_breakdown: 'sign-on breakdown',
   get_recent_population: 'recent population',
-  find_similar_windows: 'similar past drops',
-  search_knowledge: 'search ops notes',
+  find_similar_windows: 'similar postmortems',
+  search_knowledge: 'search runbooks + postmortems',
 }
+
+/** Display names for knowledge ids: past drops H:nnn are postmortems (PM:nnn), ops notes N:nn are runbooks (RB:nn).
+ *  The logged data keeps the original ids; this only changes what the page shows. */
+export const docIds = (s: string) => s.replace(/\bH:(\d{3})\b/g, 'PM:$1').replace(/\bN:?(\d{2})\b/g, 'RB:$1')
+export const docKind = (id: string) => (id.startsWith('H:') ? 'Postmortem (past drop)' : id.startsWith('N:') ? 'Runbook (ops note)' : '')

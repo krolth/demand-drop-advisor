@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { decisionAt, incidentAt } from '../data'
-import { ACTION_LABEL, CAUSE_LABEL, TOOL_LABEL, int, pct } from '../format'
+import { ACTION_LABEL, CAUSE_LABEL, TOOL_LABEL, int, pct, docIds, docKind } from '../format'
 import type { ApproachCode, IndexData, RunData, ScenarioData } from '../types'
 import { decisionAt as decAt } from '../data'
 import ApproachGuide from './ApproachGuide'
@@ -55,7 +55,7 @@ export default function AdvisorPanel(props: { index: IndexData; scenario: Scenar
               seen: {int(d.snapshot.observed_players)} players vs {int(d.snapshot.reference_players)} before ({d.snapshot.drop_pct}% lower) · fleet at trigger {int(d.snapshot.fleet_at_trigger)}
             </div>
             <div className={`rationale ${fakeRationale ? 'fake' : ''}`}>
-              {fakeRationale ? 'Rationale withheld: this decision came from the scripted fake model (plumbing check, not evaluation data).' : d.decision.rationale}
+              {fakeRationale ? 'Rationale withheld: this decision came from the scripted fake model (plumbing check, not evaluation data).' : docIds(d.decision.rationale)}
             </div>
             {(d.decision.evidence_ids.length > 0 || focus === 'C') && (
               <div>
@@ -63,8 +63,8 @@ export default function AdvisorPanel(props: { index: IndexData; scenario: Scenar
                 <div className="ev-list">
                   {d.decision.evidence_ids.length === 0 && <span className="faint">none</span>}
                   {d.decision.evidence_ids.map((id) => (
-                    <span key={id} className={`ev ${d.meta.cited_unseen?.includes(id) ? 'bad' : ''}`} title={d.meta.cited_unseen?.includes(id) ? 'Cited but never returned by a tool' : 'Returned by a tool'}>
-                      {id}
+                    <span key={id} className={`ev ${d.meta.cited_unseen?.includes(id) ? 'bad' : ''}`} title={`${docKind(id)}${d.meta.cited_unseen?.includes(id) ? ': cited but never returned by a tool' : ': returned by a tool'}`}>
+                      {docIds(id)}
                     </span>
                   ))}
                 </div>

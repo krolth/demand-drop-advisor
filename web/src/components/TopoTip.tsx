@@ -88,7 +88,7 @@ export const TIPS: Record<string, TipInfo> = {
 export const ADVISOR_BY_APPROACH: Record<ApproachCode, string> = {
   A: 'Approach A (rules): players fell, so it releases servers. No model, no retrieval.',
   B: 'Approach B (forecast): compares players with a seasonal forecast, with a threshold and a 30-minute grace window. No model.',
-  C: 'Approach C (agent): an LLM that calls tools, retrieves past drops and ops notes, then returns a structured decision.',
+  C: 'Approach C (agent): an LLM that calls tools, retrieves postmortems of past drops (PM) and runbooks (RB), then returns a structured decision.',
   H: 'Approach H (hold): reference policy that never scales down during a drop.',
 }
 
