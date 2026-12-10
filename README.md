@@ -158,6 +158,12 @@ S01 and S06 never trigger a drop, so no advisor is asked; they confirm that noth
 7. **Local is far slower, and the price is time, not money.**
    - Qwen took about 4 minutes per decision on average and up to 12.7, against 3 seconds for GPT, and 2.4 × the tokens. The full Qwen evaluation took about 19 hours on one machine.
    - A 10-minute decision cadence tolerates this, but a real system would need a faster local model or a time budget.
+8. **The agent's edge over a fixed rule is that it revises.** In Qwen's S03 run 3, the one run that beat the hindsight-best constant policy (by 243, about 0.08% of the day's cost):
+   - At the first look (20:02) it guessed the wrong cause ("expected decline"), but hedged at 80% instead of releasing everything.
+   - By 20:22 service health showed the auth error, so it revised the cause to "platform fault" and held.
+   - It trimmed to 75% mid-outage while the cause was stable, then held again through the recovery.
+   - This mirrors how incident responders work: decide with partial information, then revise each cycle as evidence arrives. A fixed rule commits once and never revisits; the agent is asked every 10 minutes with fresh evidence.
+   - It is a hint, not a pattern: it happened in 1 of 33 runs, by a small margin, and Qwen's other two S03 runs scored 1,922 each.
 
 ## 5. Expert labels and the LLM-as-judge
 
