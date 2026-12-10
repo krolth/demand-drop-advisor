@@ -1,6 +1,8 @@
 # 3-minute video script
 
-Total narration is about 420 words, roughly 2:50 at a normal speaking pace (150 words a minute); trim the takeaways if you run long. Record the screen at 1600×1000. The site is the replay website (`web/`; run `npx vite preview` in `web/` or open your deployed copy); each URL below opens paused at the right minute. Press space to play.
+Recorded video: https://www.youtube.com/watch?v=IKTe_U5fTxI
+
+Total narration is about 420 words, roughly 2:50 at a normal speaking pace (150 words a minute); trim the takeaways if you run long. Record the screen at 1600×1000. The site is the replay website (live at https://krolth.github.io/demand-drop-advisor/, or run `npx vite preview` in `web/`); each URL below opens paused at the right minute. Press space to play.
 
 ---
 

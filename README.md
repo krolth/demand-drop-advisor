@@ -2,6 +2,8 @@
 
 **When the number of connected players suddenly falls, should a game-server fleet hold its servers, release some, or release all of them?**
 
+**▶ [Video walkthrough (3 min)](https://www.youtube.com/watch?v=IKTe_U5fTxI)** · **[Replay website](https://krolth.github.io/demand-drop-advisor/)**: step through any simulated day minute by minute, with every decision, tool call and cited document.
+
 Releasing idle servers saves money. But if the drop is an outage (a console network is down, or our own sign-on service is failing), every player comes back at once when it ends. Servers released too early then cause failed sign-ons, queues and a second wave of retries. The right answer depends on the *cause* of the drop, which is rarely obvious in the first minutes.
 
 This project compares four ways of deciding, on 13 simulated days:
@@ -260,7 +262,7 @@ python -m evals.judge --compare
 python -m server.export_web && cd web && npm install && npm run build   # static replay site in web/dist
 ```
 
-**Replay website** (`web/`, Vite + React + ECharts):
+**Replay website** (`web/`, Vite + React + ECharts; live at https://krolth.github.io/demand-drop-advisor/):
 - It replays every logged run minute by minute: players by platform, sign-ons, the service topology, each advisor's decisions with its tool calls and cited evidence, and a running scoreboard.
 - Agent C has a model switch (Qwen / GPT) and a run switch, and opens on each model's median run.
 - It only replays logs; it never calls a model. URL parameters for recording: `?s=S11&a=C&m=gpt&t=1200&play=0`.
