@@ -1,0 +1,1 @@
+{"fake": false, "banner": null, "rows": [{"scenario_id": "S04", "approach": "C_agent", "run": 0, "error": null, "server_minutes": 307890.0, "unserved_player_minutes": 0.0, "regret": {"0.05": 2997.1, "0.2": 229.0, "0.5": 0.0, "2.0": 0.0}, "regret_default": 0.0, "oracle_default": {"policy": "partial_0.8", "J": 307890.0}, "cause_correct": true, "n_decisions": 9}]}
