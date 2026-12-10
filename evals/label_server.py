@@ -204,7 +204,9 @@ function hookChart(c){const box=document.getElementById('chart'),svg=box.querySe
  hit.addEventListener('mouseleave',()=>{tip.style.display='none';xh.setAttribute('visibility','hidden')})}
 let items=[],labels={},cur=0;
 // display only: thousands separators on any 4+ digit integer in text (clock times and ids like H:012 are too short to match)
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/(?<![\d.,])\d{4,}(?![\d,])/g,m=>Number(m).toLocaleString('en-US'));
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/(?<![\d.,])\d{4,}(?![\d,])/g,m=>Number(m).toLocaleString('en-US'))
+ // display only: past drops H:nnn -> PM:nnn (postmortem), ops notes N:nn / Nnn -> RB:nn (runbook); stored ids are unchanged
+ .replace(/\bH:(\d{3})\b/g,'PM:$1').replace(/\bN:?(\d{2})\b/g,'RB:$1');
 async function init(){const r=await fetch('api/items');const d=await r.json();items=d.items;labels=d.labels.labels||{};const f=items.findIndex(i=>!labels[i.id]);cur=f<0?0:f;render()}
 function list(){const n=items.filter(i=>labels[i.id]).length;document.getElementById('prog').textContent=`${n} of ${items.length} labelled`;
  document.getElementById('progbar').style.width=(100*n/items.length)+'%';
@@ -225,7 +227,7 @@ function render(){list();const it=items[cur],s=it.situation,d=it.decision,L=labe
    <b>Calendar</b><span>${s.calendar.length?s.calendar.map(c=>`${c.clock} ${esc(c.text)}`).join('<br>'):'nothing near now'}</span>
   </div><div style="margin-top:10px">${table(plats.map(p=>({platform:p,'typical day':s.forecast[p].expected.toLocaleString(),observed:s.forecast[p].observed.toLocaleString()})),['platform','typical day','observed'])}</div></div>
   <div class="card"><h2>Players, last hour</h2>${table(s.population_last_hour.map(r=>Object.fromEntries(Object.entries(r).map(([k,v])=>[k,typeof v==='number'?v.toLocaleString():v]))),['clock',...plats])}</div>
-  <div class="card" style="grid-column:1/-1"><h2>Documents the agent retrieved</h2>${s.retrieved.length?s.retrieved.map(r=>`<div class="doc"><code>${r.id}</code> ${esc(r.text)}</div>`).join(''):'<span class="note">none</span>'}</div>
+  <div class="card" style="grid-column:1/-1"><h2>Documents the agent retrieved</h2>${s.retrieved.length?s.retrieved.map(r=>`<div class="doc"><code>${esc(r.id)}</code> ${esc(r.text)}</div>`).join(''):'<span class="note">none</span>'}</div>
   <div class="card" style="grid-column:1/-1"><h2>The agent's decision</h2>
    <div><span class="pill">${act}</span> &nbsp; cause: <b>${esc(d.suspected_cause)}</b> &nbsp; confidence: <b>${esc(d.confidence)}</b></div>
    <p>${esc(d.rationale)}</p>
