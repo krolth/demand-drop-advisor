@@ -1,0 +1,173 @@
+{
+ "labeler": "human expert",
+ "labels": {
+  "gpt:S07:1:1217": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "I would have done the same.",
+   "at": "2026-12-10T00:54:46+00:00"
+  },
+  "gpt:S05:1:1201": {
+   "action": "acceptable",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "I might have dropped a little more (70%) unless I find a runbook that clearly says 80%. Mostly based on the fact that I expect recovery will take about an hour",
+   "at": "2026-12-10T02:02:50+00:00"
+  },
+  "gpt:S12:0:1277": {
+   "action": "acceptable",
+   "cause": "fair",
+   "reasoning": "sound",
+   "evidence": "weak",
+   "note": "I would probably hold given this is the first minute and we don't have enough evidence of what's going on. it might just be internet blip",
+   "at": "2026-12-10T02:05:48+00:00"
+  },
+  "gpt:S05:1:1271": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:05:51+00:00"
+  },
+  "gpt:S09:1:1142": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:07:04+00:00"
+  },
+  "gpt:S11:2:1291": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:16:40+00:00"
+  },
+  "gpt:S09:1:1252": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:17:47+00:00"
+  },
+  "gpt:S13:2:1106": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:19:20+00:00"
+  },
+  "gpt:S03:2:1202": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:20:15+00:00"
+  },
+  "gpt:S04:1:1252": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:21:00+00:00"
+  },
+  "gpt:S08:1:1242": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:47:14+00:00"
+  },
+  "qwen:S09:2:1142": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:48:52+00:00"
+  },
+  "qwen:S11:1:1201": {
+   "action": "acceptable",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "acceptable but it's keeping too much for my taste.",
+   "at": "2026-12-10T02:06:23+00:00"
+  },
+  "qwen:S12:1:1277": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:51:16+00:00"
+  },
+  "qwen:S10:1:1336": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:52:01+00:00"
+  },
+  "qwen:S11:1:1291": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:52:53+00:00"
+  },
+  "qwen:S08:0:1142": {
+   "action": "acceptable",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "acceptable but it's keeping too much for my taste.",
+   "at": "2026-12-10T02:06:34+00:00"
+  },
+  "qwen:S04:2:1172": {
+   "action": "acceptable",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "acceptable but it's keeping too much for my taste.",
+   "at": "2026-12-10T02:06:47+00:00"
+  },
+  "qwen:S02:2:1437": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:55:57+00:00"
+  },
+  "qwen:S09:2:1252": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:56:37+00:00"
+  },
+  "qwen:S07:2:1237": {
+   "action": "good",
+   "cause": "correct",
+   "reasoning": "sound",
+   "evidence": "relevant",
+   "note": "",
+   "at": "2026-12-10T01:58:35+00:00"
+  }
+ }
+}
