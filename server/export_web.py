@@ -88,7 +88,8 @@ def _export_c(sc, sdir: Path, runs: Path, fake_runs: Path) -> dict | None:
     """Write C_<model>_<run>.json for every model with real runs; fall back to the fake model if none has any."""
     w = str(C.DEFAULT_W)
     models = []
-    sources = [(k, label, (ROOT / d) if d != "runs" else runs, False) for k, label, d in MODELS]
+    # other models live next to the main runs folder (runs_openai beside runs), so a test export in a temp dir stays self-contained
+    sources = [(k, label, (runs.parent / d) if d != "runs" else runs, False) for k, label, d in MODELS]
     for key, label, src, fake in sources + [("fake", "Scripted fake model", fake_runs, True)]:
         if fake and models:
             break  # real runs exist: never mix in the fake model
