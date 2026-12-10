@@ -150,7 +150,8 @@ const Q=[
  {k:'evidence',t:'How well is evidence used?',h:'Relevant citations; flagged ids were never returned by a tool.',o:[['relevant','Relevant'],['weak','Weak or irrelevant'],['misused','Misused or fabricated']]},
 ];
 let items=[],labels={},cur=0;
-const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+// display only: thousands separators on any 4+ digit integer in text (clock times and ids like H:012 are too short to match)
+const esc=s=>String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c])).replace(/(?<![\d.,])\d{4,}(?![\d,])/g,m=>Number(m).toLocaleString('en-US'));
 async function init(){const r=await fetch('api/items');const d=await r.json();items=d.items;labels=d.labels.labels||{};const f=items.findIndex(i=>!labels[i.id]);cur=f<0?0:f;render()}
 function list(){const n=items.filter(i=>labels[i.id]).length;document.getElementById('prog').textContent=`${n} of ${items.length} labelled`;
  document.getElementById('progbar').style.width=(100*n/items.length)+'%';
