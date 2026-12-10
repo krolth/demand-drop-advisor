@@ -13,6 +13,8 @@ This project compares four ways of deciding, on 13 simulated days:
 | **C** | ReAct agent (LLM) | Investigates with tools (provider status, our service health, calendar, forecast, sign-on errors, similar past drops, ops notes), names a cause and decides. Run with two models: **Qwen 3.8 27B** (local, Ollama) and **GPT-5.4 mini** (API). |
 | **H** | Always hold | Reference only: never scale down during a drop. |
 
+Further documents: [system design](docs/SYSTEM_DESIGN.md) · [problem definition, data processing and evaluation criteria](docs/PROBLEM_DATA_EVALUATION.md) · [video script](docs/VIDEO_SCRIPT.md).
+
 Everything is synthetic. Platforms are generic (`console_a`, `console_b`, `pc`), and every number below is produced by `python -m evals.report` from the run files in `runs/` and `runs_openai/`. None of it is typed in by hand.
 
 ---
@@ -136,7 +138,7 @@ S01 and S06 never trigger a drop, so no advisor is asked; they confirm that noth
    - At 20:01, the first look, the status pages still say "ok", because they lag reality by 2 minutes.
    - All three GPT runs read "status ok, services ok" as *not an outage*, answered "unknown" and released everything. The players returned an hour later to a shrunken fleet: regret 41,800 in every run.
    - Qwen saw the same screen and reasoned that *both consoles going to exactly 0 at the same minute while PC is untouched* looks like a shared provider failure. It kept 85–90% (regret 2,727–3,351, better than B's 4,028).
-   - Runbook RB:02 describes exactly this lag, but retrieval never returned it in any of the three GPT runs on S11: the searches matched RB:01, RB:03, RB:08 and RB:09 instead. This is a retrieval miss as much as a reasoning one.
+   - The lag was not hidden: the status tool's own description says it lags about 2 minutes, and runbook RB:02 describes exactly this case. But retrieval never returned RB:02 in any of the three GPT runs on S11 (it matched RB:01, RB:03, RB:08 and RB:09 instead), and GPT did not act on the tool's warning.
 3. **Both agents can release at the worst moment: the minute an outage ends.**
    - In S05, our own gateway is down from 20:00 to 20:40. Qwen held correctly through the outage. Then at 20:41, the first look after the fix, it released everything (run 1), just as players rushed back: 31,302 unserved player-minutes.
    - GPT run 3 did the same at 20:41. GPT run 2 kept 80% through 20:41 and had 0 unserved.
